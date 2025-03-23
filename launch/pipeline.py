@@ -14,25 +14,25 @@ def generate_launch_description():
 
     face_features_topic_arg = DeclareLaunchArgument(
         'face_features_topic',
-        default_value='/face/features',
+        default_value='face/features',
         description='Topic with face features'
     )
 
     pose_topic_arg = DeclareLaunchArgument(
         'pose_topic',
-        default_value='/pose/landmarks',
+        default_value='pose/landmarks',
         description='Topic with the body pose'
     )
 
     emotion_topic_arg = DeclareLaunchArgument(
         'emotion_topic',
-        default_value='/face/emotions',
+        default_value='/cam1/face/emotions',
         description='Topic with the recognized emotions'
     )
 
     engagement_topic_arg = DeclareLaunchArgument(
         'engagement_topic',
-        default_value='/engagement/score',
+        default_value='/cam1/engagement/score',
         description='Topic with estimated engagement score and corresponding subscores'
     )
 
@@ -74,6 +74,7 @@ def generate_launch_description():
     
     face_feature_detector_node = Node(
         package='zat_face_feature_detector',
+        namespace='cam1',
         executable='face_feature_detector.py',
         name='face_feature_detector',
         output='screen',
@@ -85,6 +86,7 @@ def generate_launch_description():
 
     pose_estimator_node = Node(
         package='zat_pose_estimator',
+        namespace='cam1',
         executable='pose_estimator',
         name='pose_estimator',
         output='screen',
@@ -97,6 +99,7 @@ def generate_launch_description():
     emotion_recognition_node = Node(
         package='zat_human_state_estimator',
         executable='emotion_recognition',
+        namespace='cam1',
         name='emotion_recognition',
         output='screen',
         parameters=[{
@@ -108,6 +111,7 @@ def generate_launch_description():
     engagement_estimator_node = Node(
         package='zat_human_state_estimator',
         executable='engagement_estimator',
+        namespace='cam1',
         name='engagement_estimator',
         output='screen',
         parameters=[{
