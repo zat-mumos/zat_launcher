@@ -124,7 +124,7 @@ def generate_launch_description():
 
     proxy_node = Node(
         package='zat_proxy',
-        executable='ros_http_proxy',
+        executable='python_proxy.py',
         name='proxy',
         output='screen',
         parameters=[{
