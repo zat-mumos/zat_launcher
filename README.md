@@ -11,7 +11,7 @@ This package uses ROS2 humble and is designed to launch the sensor box pipeline.
   * [zat_user_interface](https://git.inf.h-brs.de/zat-rhein-ruhr/zat_user_interface)
 * Installation
   1. Create a workspace `mkdir -p zat_ws/src`
-  2. Download the dependencies and this package in `zat_ws/src`
+  2. Download `zat_launcher` to `zat_ws/src` and run `depedencies.sh`
   3. `colcon build` in `zat_ws`
 
 ## Usage
