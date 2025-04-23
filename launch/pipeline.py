@@ -71,7 +71,25 @@ def generate_launch_description():
         default_value='127.0.0.1:5000',
         description='IP address of the server'
     )
+
+    esense_sensor_arg = DeclareLaunchArgument(
+        'esense_topic',
+        default_value='/sensor/esense_data',
+        description='Sample no and data from esense sensors'
+    )
+
+    esense_sensor_timer = DeclareLaunchArgument(
+        'esense_timer',
+        default_value='0.5',
+        description='ROS node timer'
+    )
     
+    esense_bash_script_path = DeclareLaunchArgument(
+        'esense_bash_script_path',
+        default_value="./consor/Sensors/eSense/main.sh",
+        description='Path to main.sh bash script for esense sensors'
+    )
+
     face_feature_detector_node = Node(
         package='zat_face_feature_detector',
         namespace='cam1',
@@ -139,6 +157,18 @@ def generate_launch_description():
         }]
     )
 
+    physiosensor_node = Node(
+        package='sensor_data',
+        executable='publish_esense_data',
+        name='esense_physiological_sensors',
+        output='screen',
+        parameters=[{
+            'esense_topic': LaunchConfiguration('esense_topic'),
+            'esense_timer': LaunchConfiguration('esense_timer'),
+            'esense_bash_script_path' : LaunchConfiguration('esense_bash_script_path')
+        }]
+    )
+
     return LaunchDescription([
         camera_topic_arg,
         pub_period_arg,
@@ -151,9 +181,13 @@ def generate_launch_description():
         camera_endpoint_arg,
         emotion_endpoint_arg,
         engagement_endpoint_arg,
+        esense_sensor_arg,
+        esense_sensor_timer,
+        esense_bash_script_path,
         face_feature_detector_node,
         pose_estimator_node,
         emotion_recognition_node,
         engagement_estimator_node,
-        proxy_node
+        proxy_node,
+        physiosensor_node
     ])
