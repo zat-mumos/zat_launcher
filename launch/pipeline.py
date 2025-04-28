@@ -54,6 +54,12 @@ def generate_launch_description():
         description='Endpoint for estimated engagement score and corresponding subscores'
     )
 
+    esense_endpoint_arg = DeclareLaunchArgument(
+        'esense_endpoint',
+        default_value='esense/cam1',
+        description='Sample no and data from esense sensors'
+    )
+
     pub_period_arg = DeclareLaunchArgument(
         'pub_period',
         default_value='0.3',
@@ -154,6 +160,9 @@ def generate_launch_description():
             'emotion_endpoint': LaunchConfiguration('emotion_endpoint'),
             'server_ip': LaunchConfiguration('server_ip'),
             'pub_http_period': LaunchConfiguration('pub_http_period'),
+            'esense_topic': LaunchConfiguration('esense_topic'),
+            'esense_endpoint': LaunchConfiguration('esense_endpoint'),
+
         }]
     )
 
@@ -182,6 +191,7 @@ def generate_launch_description():
         emotion_endpoint_arg,
         engagement_endpoint_arg,
         esense_sensor_arg,
+        esense_endpoint_arg,
         esense_sensor_timer,
         esense_bash_script_path,
         face_feature_detector_node,
