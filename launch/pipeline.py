@@ -56,7 +56,7 @@ def generate_launch_description():
 
     esense_endpoint_arg = DeclareLaunchArgument(
         'esense_endpoint',
-        default_value='esense/cam1',
+        default_value='esense',
         description='Sample no and data from esense sensors'
     )
 
@@ -199,5 +199,5 @@ def generate_launch_description():
         emotion_recognition_node,
         engagement_estimator_node,
         proxy_node,
-        physiosensor_node
+        #physiosensor_node
     ])
