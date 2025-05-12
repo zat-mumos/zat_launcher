@@ -3,9 +3,11 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-
+import os
 
 def generate_launch_description():
+
+    package_name='physio_sensor'
     camera_topic_arg = DeclareLaunchArgument(
         'camera_topic',
         default_value='/camera/cam_1/color/image_raw',
@@ -90,10 +92,12 @@ def generate_launch_description():
         description='ROS node timer'
     )
     
+
+
     esense_bash_script_path = DeclareLaunchArgument(
-        'esense_bash_script_path',
-        default_value="./consor/Sensors/eSense/main.sh",
-        description='Path to main.sh bash script for esense sensors'
+       'esense_bash_script_path',
+       default_value=os.path.join(get_package_share_directory(package_name), 'scripts', 'main.sh'),
+       description='Path to main.sh bash script for esense sensors'
     )
 
     face_feature_detector_node = Node(
@@ -166,15 +170,16 @@ def generate_launch_description():
         }]
     )
 
+
     physiosensor_node = Node(
-        package='sensor_data',
+        package=package_name,
         executable='publish_esense_data',
         name='esense_physiological_sensors',
         output='screen',
         parameters=[{
             'esense_topic': LaunchConfiguration('esense_topic'),
             'esense_timer': LaunchConfiguration('esense_timer'),
-            'esense_bash_script_path' : LaunchConfiguration('esense_bash_script_path')
+           'esense_bash_script_path' : LaunchConfiguration('esense_bash_script_path')
         }]
     )
 
@@ -199,5 +204,5 @@ def generate_launch_description():
         emotion_recognition_node,
         engagement_estimator_node,
         proxy_node,
-        #physiosensor_node
+        physiosensor_node
     ])
