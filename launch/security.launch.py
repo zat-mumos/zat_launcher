@@ -11,7 +11,7 @@ import subprocess
 SECURE_NODES = [
     Node(
         package='zat_face_feature_detector',
-        executable='face_feature_detector.py',
+        executable='face_feature_detector',
     ),
     Node(
         package='zat_pose_estimator',
@@ -39,7 +39,7 @@ def launch_setup(context):
         absolute_path.mkdir(parents=True, exist_ok=True)
         print("Done")
     else:
-        print("keystore path for the nodes exists")
+        print("keystore path for the nodes already exists")
         
     # ===================================================
     # The following section emulates the command:
@@ -93,10 +93,11 @@ def launch_setup(context):
 
 
         list_of_actions.append(secure_node)
+    print(list_of_actions)
 
     return list_of_actions
 
-
+    
 def generate_launch_description():
     
     ld = LaunchDescription()
