@@ -49,7 +49,7 @@ def launch_setup(context):
     keystore = LaunchConfiguration("keystore").perform(context)
     keystore = Path(keystore)
 
-    if not keystore.exists():
+    if keystore.exists():
         subprocess.run([
             "ros2", "security", "create_keystore",
             str(keystore)
@@ -57,7 +57,7 @@ def launch_setup(context):
         print(f"Your public and private keys are now set in {keystore} directory")
 
     else:
-        print("Your public and private keys already exist")
+        print("Check your keystore path")
 
 
     list_of_actions = []
