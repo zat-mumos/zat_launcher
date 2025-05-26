@@ -14,7 +14,7 @@ setup(
         (os.path.join('share', package_name, 'launch'), [
             'launch/pipeline.py',
             'launch/camera_sensor_launch.py',
-            'launch/esense_sensor_launch.py',
+            'launch/wearable_sensor_launch.py',
             'launch/main_launcher.py',
             'launch/security.launch.py',
         ])

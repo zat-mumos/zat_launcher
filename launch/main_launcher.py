@@ -11,8 +11,8 @@ def generate_launch_description():
     scenario_arg = DeclareLaunchArgument(
         'scenario',
         default_value='camera',
-        description='Scenario to launch: "camera" or "esense"',
-        choices=['camera', 'esense']
+        description='Scenario to launch: "camera" or "wearable"',
+        choices=['camera', 'wearable']
     )
 
     # Define the camera launch description
@@ -27,20 +27,20 @@ def generate_launch_description():
         )
     )
 
-    # Define the esense launch description
-    esense_launch = IncludeLaunchDescription(
+    # Define the wearable launch description
+    wearable_launch = IncludeLaunchDescription(
         PathJoinSubstitution([
             FindPackageShare('zat_launcher'),
             'launch',
-            'esense_sensor_launch.py'
+            'wearable_sensor_launch.py'
         ]),
         condition=IfCondition(
-            PythonExpression(["'", LaunchConfiguration('scenario'), "' == 'esense'"])
+            PythonExpression(["'", LaunchConfiguration('scenario'), "' == 'wearable'"])
         )
     )
 
     return LaunchDescription([
         scenario_arg,
         camera_launch,
-        esense_launch
+        wearable_launch
     ])
