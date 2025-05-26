@@ -14,9 +14,8 @@ This package uses ROS2 humble and is designed to launch the sensor box pipeline.
   2. Download `zat_launcher` to `zat_ws/src` and run `depedencies.sh`
   3. `source /opt/ros/humble/setup.bash` and `colcon build` in `zat_ws`
 
-## Usage
 
----
+## Usage
 
 This package provides several launch configurations for different sensor scenarios:
 
