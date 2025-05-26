@@ -103,7 +103,7 @@ def generate_launch_description():
     face_feature_detector_node = Node(
         package='zat_face_feature_detector',
         namespace='cam1',
-        executable='face_feature_detector.py',
+        executable='face_feature_detector',
         name='face_feature_detector',
         output='screen',
         parameters=[{
