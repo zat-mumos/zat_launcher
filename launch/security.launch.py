@@ -3,7 +3,7 @@ from pathlib import Path
 import os
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction, SetEnvironmentVariable
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import subprocess
@@ -62,6 +62,17 @@ def launch_setup(context):
 
     list_of_actions = []
 
+    # # Set global security environment
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_KEYSTORE',
+        value=str(keystore)))
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_ENABLE',
+        value='true'))
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_STRATEGY',
+        value='Enforce'))
+
 
     for secure_node in SECURE_NODES:
         # ===================================================
@@ -88,11 +99,20 @@ def launch_setup(context):
         # =======================================================
         # Add the arg "enclave" over the list of secure nodes is equivalent to:
         # ros2 run <package> <node> --ros-args --enclave /<package>/<executable>
+        # and
+        # export ROS_SECURITY_ENCLAVE_OVERRIDE=~/<keystore_path><node_registration>
 
-        secure_node._Node__ros_arguments = ["--enclave", node_registration]
-
+        secure_node = Node(
+            package=package,
+            executable=executable,
+            arguments=['--ros-args', '--enclave', node_registration],
+            additional_env={
+                'ROS_SECURITY_ENCLAVE_OVERRIDE': node_registration
+            }
+        )
 
         list_of_actions.append(secure_node)
+
     print(list_of_actions)
 
     return list_of_actions
