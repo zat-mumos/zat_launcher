@@ -3,6 +3,6 @@ git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_ros2_msgs.g
 git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_perception.git
 git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_servers.git
 git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_user_interface.git
-git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_language_game.git
+git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_games.git
 cd zat_launcher
 pip install -r requirements.txt
