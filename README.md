@@ -5,10 +5,13 @@ This package uses ROS2 humble and is designed to launch the sensor box pipeline.
 ## Installation
 
 * Dependencies
-  * [zat_ros2_msgs](https://git.inf.h-brs.de/zat-rhein-ruhr/zat_ros2_msgs)
-  * [zat_perception](https://git.inf.h-brs.de/zat-rhein-ruhr/zat_perception)
-  * [zat_servers](https://git.inf.h-brs.de/zat-rhein-ruhr/zat_servers)
-  * [zat_user_interface](https://git.inf.h-brs.de/zat-rhein-ruhr/zat_user_interface)
+  * [zat_ros2_msgs](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_ros2_msgs.git)
+  * [zat_perception](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_perception)
+  * [zat_servers](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_servers)
+  * [zat_user_interface](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_user_interface)
+  * [zat_games](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_games)
+  * [consor](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/consor)
+
 * Installation
   1. Create a workspace `mkdir -p zat_ws/src`
   2. Download `zat_launcher` to `zat_ws/src` and run `depedencies.sh`
