@@ -42,6 +42,12 @@ def generate_launch_description():
         description='Topic with estimated engagement score and corresponding subscores'
     )
 
+    game_gui_topic_arg = DeclareLaunchArgument(
+        'game_gui_topic',
+        default_value='/language_learning/game/gui/state',
+        description='Game gui topic'
+    )
+
     camera_endpoint_arg = DeclareLaunchArgument(
         'camera_endpoint',
         default_value='video/cam1',
@@ -64,6 +70,12 @@ def generate_launch_description():
         'pub_period',
         default_value='0.3',
         description='Period of published messages'
+    )
+
+    pub_period_game_arg = DeclareLaunchArgument(
+        'pub_period_game',
+        default_value='1.0',
+        description='Period of published messages for the game'
     )
 
     pub_http_period_arg = DeclareLaunchArgument(
@@ -128,6 +140,17 @@ def generate_launch_description():
         }]
     )
 
+    language_learning_node = Node(
+        package='zat_games',
+        executable='language_learning',
+        name='language_learning',
+        output='screen',
+        parameters=[{
+            'in_game_topic': LaunchConfiguration('game_gui_topic'),
+            'pub_period': LaunchConfiguration('pub_period_game'),
+        }]
+    )
+
     proxy_node = Node(
         package='zat_proxy',
         executable='python_proxy.py',
@@ -149,9 +172,11 @@ def generate_launch_description():
         camera_topic_arg,
         pose_camera_topic_arg,
         pub_period_arg,
+        pub_period_game_arg,
         face_features_topic_arg,
         pose_topic_arg,
         emotion_topic_arg,
+        game_gui_topic_arg,
         server_ip_arg,
         engagement_topic_arg,
         pub_http_period_arg,
@@ -162,5 +187,6 @@ def generate_launch_description():
         pose_estimator_node,
         emotion_recognition_node,
         engagement_estimator_node,
+        language_learning_node,
         proxy_node
     ])

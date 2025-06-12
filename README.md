@@ -26,11 +26,12 @@ This package provides several launch configurations for different sensor scenari
    - Default scenario: camera
 
 2. **`camera_sensor_launch.py`**
-   - Launches only the camera processing pipeline:
+   - Launches only the language game processing pipeline:
      - Face feature detection
      - Pose estimation
      - Emotion recognition
      - Engagement estimation
+     - Language learning game
 
 3. **`wearable_sensor_launch.py`**
    - Launches the pipeline for wearable sensors
@@ -92,7 +93,13 @@ ros2 launch zat_launcher pipeline.py
 
   #### Run the user interface
   ```
-  cd zat_ws/src/zat_servers/zat_user_interface/control_panel
+  cd zat_ws/src/zat_user_interface/control_panel
+  npm start
+  ```
+
+  For the student user interface (language learning game) run:
+  ```
+  cd zat_ws/src/zat_user_interface/language_learning
   npm start
   ```
 
