@@ -12,6 +12,12 @@ def generate_launch_description():
         description='RGB image topic'
     )
 
+    pose_camera_topic_arg = DeclareLaunchArgument(
+        'pose_camera_topic',
+        default_value='/cam1/pose/debug/image',
+        description='RGB image topic'
+    )
+
     face_features_topic_arg = DeclareLaunchArgument(
         'face_features_topic',
         default_value='face/features',
@@ -130,7 +136,7 @@ def generate_launch_description():
         parameters=[{
             'engagement_topic': LaunchConfiguration('engagement_topic'),
             'emotion_topic': LaunchConfiguration('emotion_topic'),
-            'camera_topic': LaunchConfiguration('camera_topic'),
+            'camera_topic': LaunchConfiguration('pose_camera_topic'),
             'camera_endpoint': LaunchConfiguration('camera_endpoint'),
             'engagement_endpoint': LaunchConfiguration('engagement_endpoint'),
             'emotion_endpoint': LaunchConfiguration('emotion_endpoint'),
@@ -141,6 +147,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         camera_topic_arg,
+        pose_camera_topic_arg,
         pub_period_arg,
         face_features_topic_arg,
         pose_topic_arg,
