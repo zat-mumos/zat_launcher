@@ -14,18 +14,75 @@ This package uses ROS2 humble and is designed to launch the sensor box pipeline.
   2. Download `zat_launcher` to `zat_ws/src` and run `depedencies.sh`
   3. `source /opt/ros/humble/setup.bash` and `colcon build` in `zat_ws`
 
-## Usage
-  
-  #### Run the realsense camera 
-  ```
-  ros2 launch realsense2_camera rs_launch.py camera_name:=cam_1 serial_no:=_234222303363
-  ```
 
-  #### Run the sensor box pipeline
-  ```
-  source install/setup.bash
-  ros2 launch zat_launcher pipeline.py
-  ```
+## Usage
+
+This package provides several launch configurations for different sensor scenarios:
+
+### Available Launch Files
+
+1. **`main_launcher.py`** (Master Launcher)
+   - Controls both camera and wearable_sensor scenarios via launch arguments
+   - Default scenario: camera
+
+2. **`camera_sensor_launch.py`**
+   - Launches only the camera processing pipeline:
+     - Face feature detection
+     - Pose estimation
+     - Emotion recognition
+     - Engagement estimation
+
+3. **`wearable_sensor_launch.py`**
+   - Launches the pipeline for wearable sensors
+
+4. **`pipeline.py`** (Legacy)
+   - Original launch file that runs both camera and wearable together
+
+### Usage Instructions
+
+#### Launch Arguments
+| Argument    | Values       | Default | Description                          |
+|-------------|--------------|---------|--------------------------------------|
+| `scenario`  | camera, wearable | camera | Select which sensor pipeline to run  |
+
+
+```bash
+# For Wearable scenario
+ros2 launch zat_launcher main_launcher.py scenario:=wearable
+```
+
+#### Direct Launch Options
+```bash
+# Camera-only pipeline
+ros2 launch zat_launcher camera_sensor_launch.py
+
+# Wearable-only pipeline
+ros2 launch zat_launcher wearable_sensor_launch.py
+
+# Full pipeline (both sensors)
+ros2 launch zat_launcher pipeline.py
+```
+
+
+
+### Troubleshooting
+
+1. **Permission Errors**:
+   ```bash
+   chmod +x launch/*.py
+   ```
+
+2. **Debugging Launch Files**:
+   ```bash
+   ROS_LOG_DIR=/tmp ros2 launch -d zat_launcher main_launcher.py scenario:=camera
+   ```
+
+3. **Verify Installation**:
+   ```bash
+   ls install/zat_launcher/share/zat_launcher/launch/
+   ```
+---
+
 
   #### Run the http server
   ```
