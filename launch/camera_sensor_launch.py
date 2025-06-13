@@ -68,13 +68,13 @@ def generate_launch_description():
 
     pub_period_arg = DeclareLaunchArgument(
         'pub_period',
-        default_value='0.3',
+        default_value='0.8',
         description='Period of published messages'
     )
 
     pub_period_game_arg = DeclareLaunchArgument(
         'pub_period_game',
-        default_value='1.0',
+        default_value='0.3',
         description='Period of published messages for the game'
     )
 
@@ -165,6 +165,7 @@ def generate_launch_description():
             'emotion_endpoint': LaunchConfiguration('emotion_endpoint'),
             'server_ip': LaunchConfiguration('server_ip'),
             'pub_http_period': LaunchConfiguration('pub_http_period'),
+            'req_http_game_period': LaunchConfiguration('pub_period_game'),
         }]
     )
 
