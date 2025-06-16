@@ -68,8 +68,8 @@ def generate_launch_description():
 
     pub_period_arg = DeclareLaunchArgument(
         'pub_period',
-        default_value='0.8',
-        description='Period of published messages'
+        default_value='0.1',
+        description='Period of published messages for the ML pipeline'
     )
 
     pub_period_game_arg = DeclareLaunchArgument(
@@ -80,7 +80,7 @@ def generate_launch_description():
 
     pub_http_period_arg = DeclareLaunchArgument(
         'pub_http_period',
-        default_value='0.3',
+        default_value='0.1',
         description='Period of published http requests'
     )
 
