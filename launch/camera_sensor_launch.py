@@ -48,6 +48,12 @@ def generate_launch_description():
         description='Game gui topic'
     )
 
+    game_controller_topic_arg = DeclareLaunchArgument(
+        'game_controller_topic',
+        default_value='/language_learning/game/controller/state',
+        description='Game controller topic'
+    )
+
     camera_endpoint_arg = DeclareLaunchArgument(
         'camera_endpoint',
         default_value='video/cam1',
@@ -151,6 +157,18 @@ def generate_launch_description():
         }]
     )
 
+    rag_node = Node(
+        package='zat_rag',
+        executable='rag',
+        name='rag',
+        output='screen',
+        parameters=[{
+            'in_game_controller_topic': LaunchConfiguration('game_controller_topic'),
+            'in_game_gui_topic': LaunchConfiguration('game_gui_topic'),
+            'pub_period': LaunchConfiguration('pub_period'),
+        }]
+    )
+
     proxy_node = Node(
         package='zat_proxy',
         executable='python_proxy.py',
@@ -178,6 +196,7 @@ def generate_launch_description():
         pose_topic_arg,
         emotion_topic_arg,
         game_gui_topic_arg,
+        game_controller_topic_arg,
         server_ip_arg,
         engagement_topic_arg,
         pub_http_period_arg,
@@ -189,5 +208,6 @@ def generate_launch_description():
         emotion_recognition_node,
         engagement_estimator_node,
         language_learning_node,
+        rag_node,
         proxy_node
     ])
