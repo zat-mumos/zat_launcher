@@ -40,7 +40,6 @@ jaxlib==0.4.35
 pymupdf4llm==0.0.26
 psycopg2-binary==2.9.9
 requests==2.31.0
-tqdm==4.67.1
 langchain==0.3.26
 langchain-core==0.3.68
 langchain-text-splitters==0.3.8
