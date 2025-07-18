@@ -43,3 +43,12 @@ requests==2.31.0
 langchain==0.3.26
 langchain-core==0.3.68
 langchain-text-splitters==0.3.8
+
+# code quality check
+lint==1.2.1
+mypy==1.17.0
+docformatter==1.7.7
+ruff==0.12.4
+
+# docs quality check
+docstr-coverage==2.3.2

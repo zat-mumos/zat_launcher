@@ -1,6 +1,4 @@
-import sys
 from pathlib import Path
-import os
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction, SetEnvironmentVariable

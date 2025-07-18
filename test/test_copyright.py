@@ -1,4 +1,6 @@
-# Copyright 2015 Open Source Robotics Foundation, Inc.
+"""Test copyright."""
+
+# Copyright 2017 Open Source Robotics Foundation, Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -21,5 +23,6 @@ import pytest
 @pytest.mark.copyright
 @pytest.mark.linter
 def test_copyright():
+    """Example test function."""
     rc = main(argv=['.', 'test'])
     assert rc == 0, 'Found errors'
