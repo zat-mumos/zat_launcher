@@ -18,6 +18,14 @@ This package uses ROS2 humble and is designed to launch the sensor box pipeline.
   2. Download `zat_launcher` to `zat_ws/src` and run `depedencies.sh`
   3. `source /opt/ros/humble/setup.bash` and `colcon build` in `zat_ws`
 
+  **Important!** Please make sure that the package `ros-humble-vision-msgs` is installed:
+  ```bash
+  sudo apt install ros-<ros-distro>-vision-msgs
+  ```
+  For example:
+  ```bash
+  sudo apt install ros-humble-vision-msgs
+  ```
 
 ## Usage
 
