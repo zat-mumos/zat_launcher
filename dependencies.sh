@@ -6,5 +6,6 @@ git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_user_interf
 git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_games.git
 git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/consor
 git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_rag
+git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_saver
 cd zat_launcher
 pip install -r requirements.txt
