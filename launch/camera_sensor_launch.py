@@ -52,6 +52,12 @@ def generate_launch_description():
         description='Game controller topic'
     )
 
+    saver_out_topic_arg = DeclareLaunchArgument(
+        'saver_out_topic',
+        default_value='/zat_saver/status',
+        description='Topic with the status of zat_saver.'
+    )
+
     camera_endpoint_arg = DeclareLaunchArgument(
         'camera_endpoint',
         default_value='video/cam1',
@@ -74,6 +80,12 @@ def generate_launch_description():
         'pub_period',
         default_value='0.1',
         description='Period of published messages for the ML pipeline'
+    )
+
+    pub_period_saver_arg = DeclareLaunchArgument(
+        'pub_period_saver',
+        default_value='1.0',
+        description='Period of published status messages for zat_saver'
     )
 
     pub_period_game_arg = DeclareLaunchArgument(
@@ -167,6 +179,17 @@ def generate_launch_description():
         }]
     )
 
+    saver_node = Node(
+        package='zat_saver',
+        executable='saver',
+        name='saver',
+        output='screen',
+        parameters=[{
+            'pub_period': LaunchConfiguration('pub_period_saver'),
+            'out_topic': LaunchConfiguration('saver_out_topic')
+        }]
+    )
+
     proxy_node = Node(
         package='zat_proxy',
         executable='python_proxy.py',
@@ -195,6 +218,8 @@ def generate_launch_description():
         emotion_topic_arg,
         game_gui_topic_arg,
         game_controller_topic_arg,
+        saver_out_topic_arg,
+        pub_period_saver_arg,
         server_ip_arg,
         engagement_topic_arg,
         pub_http_period_arg,
@@ -207,5 +232,6 @@ def generate_launch_description():
         engagement_estimator_node,
         language_learning_node,
         rag_node,
+        saver_node,
         proxy_node
     ])
