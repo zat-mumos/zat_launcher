@@ -23,6 +23,14 @@ SECURE_NODES = [
         package='zat_human_state_estimator',
         executable='engagement_estimator',
     ),
+    Node(
+        package='zat_rag',
+        executable='rag',
+    ),
+    Node(
+        package='zat_saver',
+        executable='saver',
+    )
 ]
 
 def launch_setup(context):
@@ -32,12 +40,8 @@ def launch_setup(context):
     node_keystore = LaunchConfiguration("node_keystore").perform(context)
     absolute_path = Path(node_keystore).expanduser()
 
-    if not absolute_path.is_dir():
-        print("The given keystore path is not a directory")
-        absolute_path.mkdir(parents=True, exist_ok=True)
-        print("Done")
-    else:
-        print("keystore path for the nodes already exists")
+    absolute_path.mkdir(parents=True, exist_ok=True)
+    print("Keystore path for the nodes already exists")
         
     # ===================================================
     # The following section emulates the command:
@@ -46,8 +50,9 @@ def launch_setup(context):
 
     keystore = LaunchConfiguration("keystore").perform(context)
     keystore = Path(keystore)
+    children = Path(keystore, "private")
 
-    if keystore.exists():
+    if not children.exists():
         subprocess.run([
             "ros2", "security", "create_keystore",
             str(keystore)
@@ -55,12 +60,12 @@ def launch_setup(context):
         print(f"Your public and private keys are now set in {keystore} directory")
 
     else:
-        print("Check your keystore path")
+        print("Skipping keystore creation")
 
 
     list_of_actions = []
 
-    # # Set global security environment
+    # Set global security environment
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_KEYSTORE',
         value=str(keystore)))
@@ -82,17 +87,21 @@ def launch_setup(context):
         executable = secure_node.node_executable
         node_registration = f"/{package}/{executable}"
 
-        enclave_cmd = f"ros2 security create_enclave {keystore} {node_registration}"
+        enclave_path = Path(keystore, "enclaves", node_registration)
 
-        list_of_actions.append(
-            ExecuteProcess(
-                cmd=[enclave_cmd],
-                cwd=str(absolute_path.parent),
-                shell=True
+        if enclave_path.exists():
+            print(f"Skipping enclave for {node_registration}...")
+        else:
+            enclave_cmd = f"ros2 security create_enclave {keystore} {node_registration}"
+
+            list_of_actions.append(
+                ExecuteProcess(
+                    cmd=[enclave_cmd],
+                    cwd=str(absolute_path.parent),
+                    shell=True
+                )
             )
-        )
-        print(f"Enclave for {node_registration} is set")    
-
+            print(f"Enclave for {node_registration} is set")
 
         # =======================================================
         # Add the arg "enclave" over the list of secure nodes is equivalent to:
@@ -108,10 +117,7 @@ def launch_setup(context):
                 'ROS_SECURITY_ENCLAVE_OVERRIDE': node_registration
             }
         )
-
         list_of_actions.append(secure_node)
-
-    print(list_of_actions)
 
     return list_of_actions
 
