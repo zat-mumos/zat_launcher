@@ -30,6 +30,14 @@ SECURE_NODES = [
     Node(
         package='zat_saver',
         executable='saver',
+    ),
+    Node(
+        package='movella_pkg',
+        executable='imu_batch_node',
+    ),
+    Node(
+        package='zat_proxy',
+        executable='python_proxy',
     )
 ]
 
@@ -74,7 +82,7 @@ def launch_setup(context):
         value='true'))
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_STRATEGY',
-        value='Enforce'))
+        value='Permissive'))
 
 
     for secure_node in SECURE_NODES:
