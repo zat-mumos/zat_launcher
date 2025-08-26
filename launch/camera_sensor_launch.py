@@ -3,7 +3,9 @@ from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
+
 def generate_launch_description():
+    # Camera-related arguments
     camera_topic_arg = DeclareLaunchArgument(
         'camera_topic',
         default_value='/camera/cam_1/color/image_raw',
@@ -50,12 +52,6 @@ def generate_launch_description():
         'game_controller_topic',
         default_value='/language_learning/game/controller/state',
         description='Game controller topic'
-    )
-
-    saver_out_topic_arg = DeclareLaunchArgument(
-        'saver_out_topic',
-        default_value='/zat_saver/status',
-        description='Topic with the status of zat_saver.'
     )
 
     camera_endpoint_arg = DeclareLaunchArgument(
@@ -106,6 +102,44 @@ def generate_launch_description():
         description='IP address of the server'
     )
 
+    # Saver-related arguments
+    saver_pub_period_arg = DeclareLaunchArgument(
+        'saver_pub_period',
+        default_value='4.0',
+        description='Period of published messages for saver'
+    )
+
+    saver_out_topic_arg = DeclareLaunchArgument(
+        'saver_out_topic',
+        default_value='/saver/status',
+        description='Topic with the status of saver.'
+    )
+
+    selected_topics_topic_arg = DeclareLaunchArgument(
+        'selected_topics_topic',
+        default_value='/saver/selected_topics',
+        description='Topic to configure data_saver topics for recording'
+    )
+
+    available_topics_topic_arg = DeclareLaunchArgument(
+        'available_topics_topic',
+        default_value='/saver/available_topics',
+        description='Topic to publish available topics list'
+    )
+
+    recording_status_topic_arg = DeclareLaunchArgument(
+        'recording_status_topic',
+        default_value='/saver/event_in',
+        description='Topic with the recording status for the saver node'
+    )
+
+    rosbag_recording_dir_arg = DeclareLaunchArgument(
+        'rosbag_recording_dir',
+        default_value='~/zat_recordings',
+        description='Directory in which the rosbag recordings will be stored'
+    )
+
+    # Nodes
     face_feature_detector_node = Node(
         package='zat_face_feature_detector',
         namespace='cam1',
@@ -179,14 +213,19 @@ def generate_launch_description():
         }]
     )
 
+    # Saver node
     saver_node = Node(
         package='zat_saver',
         executable='saver',
         name='saver',
         output='screen',
         parameters=[{
-            'pub_period': LaunchConfiguration('pub_period_saver'),
-            'out_topic': LaunchConfiguration('saver_out_topic')
+            'pub_period': LaunchConfiguration('saver_pub_period'),
+            'out_topic': LaunchConfiguration('saver_out_topic'),
+            'selected_topics_topic': LaunchConfiguration('selected_topics_topic'),
+            'available_topics_topic': LaunchConfiguration('available_topics_topic'),
+            'recording_status_topic': LaunchConfiguration('recording_status_topic'),
+            'rosbag_recording_dir': LaunchConfiguration('rosbag_recording_dir')
         }]
     )
 
@@ -209,6 +248,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        # Camera arguments
         camera_topic_arg,
         pose_camera_topic_arg,
         pub_period_arg,
@@ -226,6 +266,16 @@ def generate_launch_description():
         camera_endpoint_arg,
         emotion_endpoint_arg,
         engagement_endpoint_arg,
+
+        # Saver arguments
+        saver_pub_period_arg,
+        saver_out_topic_arg,
+        selected_topics_topic_arg,
+        available_topics_topic_arg,
+        recording_status_topic_arg,
+        rosbag_recording_dir_arg,
+
+        # Nodes
         face_feature_detector_node,
         pose_estimator_node,
         emotion_recognition_node,
