@@ -231,7 +231,7 @@ def generate_launch_description():
 
     proxy_node = Node(
         package='zat_proxy',
-        executable='python_proxy.py',
+        executable='python_proxy',
         name='proxy',
         output='screen',
         parameters=[{
