@@ -43,3 +43,5 @@ requests==2.31.0
 langchain==0.3.26
 langchain-core==0.3.68
 langchain-text-splitters==0.3.8
+pynput==1.8.1
+pillow==10.2.0
