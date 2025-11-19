@@ -173,12 +173,31 @@ sudo apt install libssl-dev
 colcon build --symlink-install --cmake-args -DSECURITY=ON --packages-select fastrtps rmw_fastrtps_cpp rmw_fastrtps_dynamic_cpp rmw_fastrtps_shared_cpp
 ```
 
-[!TIP]
-Further information on "Setting up Security" can be found at [Ros 2 Documentation](https://docs.ros.org/en/humble/Tutorials/Advanced/Security/Introducing-ros2-security.html)
+> [!TIP]
+> Further information on "Setting up Security" can be found at [Ros 2 Documentation](https://docs.ros.org/en/humble/Tutorials/Advanced/Security/Introducing-ros2-security.html)
 
 
-### Create keys and get the nodes enclaves
+### Create keys, get the nodes enclaves, and run the full pipeline
 - Inside `zat_ws` run
 ```
 ros2 launch zat_launcher security.launch.py
+```
+
+### View information
+
+- For every new terminal you open, source your workspace and run
+```
+security_setup.sh
+export ROS_SECURITY_ENCLAVE_OVERRIDE=</package_name/node_name>
+```
+
+- To check nodes or topics use the following commands:
+```
+ros2 topic list --no-daemon
+ros2 node list --no-daemon
+```
+
+If everything is setup correctly, you will be able to visualize nodes and topics information. For `echo` use also `--no-daemon` as in the following example:
+```
+ros2 topic echo --no-daemon </topic_name>
 ```
