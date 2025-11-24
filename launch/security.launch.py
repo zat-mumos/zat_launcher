@@ -7,39 +7,47 @@ from launch_ros.actions import Node
 import subprocess
 
 SECURE_NODES = [
-    Node(
-        package='zat_face_feature_detector',
-        executable='face_feature_detector',
-    ),
-    Node(
-        package='zat_pose_estimator',
-        executable='pose_estimator',
-    ),
-    Node(
-        package='zat_human_state_estimator',
-        executable='emotion_recognition',
-    ),
-    Node(
-        package='zat_human_state_estimator',
-        executable='engagement_estimator',
-    ),
-    Node(
-        package='zat_rag',
-        executable='rag',
-    ),
-    Node(
-        package='zat_saver',
-        executable='saver',
-    ),
+    # Node(
+    #     package='zat_face_feature_detector',
+    #     executable='face_feature_detector',
+    # ),
+    # Node(
+    #     package='zat_pose_estimator',
+    #     executable='pose_estimator',
+    # ),
+    # Node(
+    #     package='zat_human_state_estimator',
+    #     executable='emotion_recognition',
+    # ),
+    # Node(
+    #     package='zat_human_state_estimator',
+    #     executable='engagement_estimator',
+    # ),
+    # Node(
+    #     package='zat_rag',
+    #     executable='rag',
+    # ),
+    # Node(
+    #     package='zat_saver',
+    #     executable='saver',
+    # ),
     Node(
         package='movella_pkg',
         executable='imu_batch_node',
     ),
     Node(
-        package='zat_proxy',
-        executable='python_proxy',
-    )
-]
+        package='zat_consor_sync',
+        executable='zat_consor',
+    ),
+    Node(
+        package='esense_pkg',
+        executable='publish_esense_data_via_lsl',
+    ),
+    Node(
+        package='emotibit_sdk',
+        executable='publish_emotibit_data_with_sdk',
+    ),
+    ]
 
 def launch_setup(context):
     # =======================================================
@@ -121,9 +129,9 @@ def launch_setup(context):
             package=package,
             executable=executable,
             arguments=['--ros-args', '--enclave', node_registration],
-            additional_env={
-                'ROS_SECURITY_ENCLAVE_OVERRIDE': node_registration
-            }
+            # additional_env={
+            #     'ROS_SECURITY_ENCLAVE_OVERRIDE': node_registration
+            # }
         )
         list_of_actions.append(secure_node)
 
