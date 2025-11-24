@@ -7,12 +7,12 @@ import os
 
 
 def generate_launch_description():
-    package_name = 'physio_sensor'
+    package_name = 'esense_pkg'
 
     # Wearable sensor arguments
     esense_endpoint_arg = DeclareLaunchArgument(
         'esense_endpoint',
-        default_value='esense',
+        default_value='esense/data',
         description='Sample no and data from esense sensors'
     )
 
@@ -30,13 +30,13 @@ def generate_launch_description():
 
     esense_sensor_arg = DeclareLaunchArgument(
         'esense_topic',
-        default_value='/sensor/esense_data',
+        default_value='/sensor/esense/data',
         description='Sample no and data from esense sensors'
     )
 
     esense_sensor_timer = DeclareLaunchArgument(
         'esense_timer',
-        default_value='0.5',
+        default_value='1.0',
         description='ROS node timer'
     )
 
@@ -83,6 +83,73 @@ def generate_launch_description():
         description='Directory in which the rosbag recordings will be stored'
     )
 
+    # zat synch consore related arguments
+    movella_topic_arg = DeclareLaunchArgument(
+        'movella_topic',
+        default_value='/sensor/movella/imu_data',
+        description='Topic in which movella data is published'
+    )
+
+    esense_topic_arg = DeclareLaunchArgument(
+        'esense_topic',
+        default_value='/sensor/esense/data',
+        description='Topic in which essense data is published'
+    )
+
+    emotibit_accelerometer_topic_arg = DeclareLaunchArgument(
+        'emotibit_accelerometer_topic',
+        default_value='/emotibit/acc',
+        description='Topic in which emotibit accelerometer data is published'
+    )
+
+    emotibit_gyroscope_topic_arg = DeclareLaunchArgument(
+        'emotibit_gyroscope_topic',
+        default_value='/emotibit/gyro',
+        description='Topic in which emotibit gyroscope data is published'
+    )
+
+    emotibit_magnetometer_topic_arg = DeclareLaunchArgument(
+        'emotibit_magnetometer_topic',
+        default_value='/emotibit/mag',
+        description='Topic in which emotibit magnetometer data is published'
+    )
+
+    emotibit_ppg_topic_arg = DeclareLaunchArgument(
+        'emotibit_ppg_topic',
+        default_value='/emotibit/ppg',
+        description='Topic in which emotibit ppg data is published'
+    )
+
+    emotibit_eda_topic_arg = DeclareLaunchArgument(
+        'emotibit_eda_topic',
+        default_value='/emotibit/eda',
+        description='Topic in which emotibit eda data is published'
+    )
+
+    emotibit_temperature_topic_arg = DeclareLaunchArgument(
+        'emotibit_temperature_topic',
+        default_value='/emotibit/temp',
+        description='Topic in which emotibit temperature data is published'
+    )
+
+    emotibit_synch_topic_arg = DeclareLaunchArgument(
+        'emotibit_synch_topic',
+        default_value='/sensor/emotibit/data',
+        description='Topic in which emotibit synch data is published'
+    )
+
+    consor_wearable_sensor_topic_arg = DeclareLaunchArgument(
+        'consor_wearable_sensor_topic',
+        default_value='/sensor/consor/wearable/data',
+        description='Topic in which consor wearable sensor data is published'
+    )
+
+    sync_topic_arg = DeclareLaunchArgument(
+        'sync_topic',
+        default_value='/sensor/synched/data',
+        description='Topic in which sycned sensor data is published'
+    )
+
     # Nodes
     proxy_node = Node(
         package='zat_proxy',
@@ -99,7 +166,7 @@ def generate_launch_description():
 
     physiosensor_node = Node(
         package=package_name,
-        executable='publish_esense_data',
+        executable='publish_esense_data_via_lsl',
         name='esense_physiological_sensors',
         output='screen',
         parameters=[{
@@ -125,6 +192,27 @@ def generate_launch_description():
         }]
     )
 
+    # consor synch  node
+    consor_sync_node = Node(
+        package='zat_consor_sync',
+        executable='zat_consor',
+        name='zat_consor',
+        output='screen',
+        parameters=[{
+            'movella_topic' : LaunchConfiguration('movella_topic'),
+            'esense_topic' : LaunchConfiguration('esense_topic'),
+            'emotibit_accelerometer_topic' : LaunchConfiguration('emotibit_accelerometer_topic'),
+            'emotibit_gyroscope_topic' : LaunchConfiguration('emotibit_gyroscope_topic'),
+            'emotibit_magnetometer_topic' : LaunchConfiguration('emotibit_magnetometer_topic'),
+            'emotibit_ppg_topic' : LaunchConfiguration('emotibit_ppg_topic'),
+            'emotibit_eda_topic' : LaunchConfiguration('emotibit_eda_topic'),
+            'emotibit_temperature_topic' : LaunchConfiguration('emotibit_temperature_topic'),
+            'emotibit_synch_topic' : LaunchConfiguration('emotibit_synch_topic'),
+            'consor_wearable_sensor_topic' :LaunchConfiguration('consor_wearable_sensor_topic'),
+            'sync_topic' : LaunchConfiguration('sync_topic')
+        }]
+    )
+
     return LaunchDescription([
         # Wearable sensor arguments
         server_ip_arg,
@@ -142,8 +230,22 @@ def generate_launch_description():
         recording_status_topic_arg,
         rosbag_recording_dir_arg,
 
+        #consor synch arguments
+        movella_topic_arg,
+        esense_topic_arg,
+        emotibit_accelerometer_topic_arg,
+        emotibit_gyroscope_topic_arg,
+        emotibit_magnetometer_topic_arg,
+        emotibit_ppg_topic_arg,
+        emotibit_eda_topic_arg,
+        emotibit_temperature_topic_arg,
+        emotibit_synch_topic_arg,
+        consor_wearable_sensor_topic_arg,
+        sync_topic_arg,
+
         # Nodes
         proxy_node,
         physiosensor_node,
-        saver_node
+        saver_node,
+        consor_sync_node
     ])
