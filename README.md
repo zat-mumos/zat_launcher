@@ -116,6 +116,15 @@ ros2 launch zat_launcher pipeline.py
   npm start
   ```
 
+  #### Run realsense camera (for language learning scenario)
+  ```
+  ros2 launch realsense2_camera rs_launch.py camera_name:=<camera_name> serial_no:=<camera_id>
+  ```
+  for example:
+  ```
+  ros2 launch realsense2_camera rs_launch.py camera_name:=cam_1 serial_no:=_234222303363
+  ```
+
   #### Abstract structure of the pipeline
   ![image](docs/pipeline.png)
 
