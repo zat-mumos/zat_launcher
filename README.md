@@ -125,8 +125,8 @@ ros2 launch zat_launcher pipeline.py
   ros2 launch realsense2_camera rs_launch.py camera_name:=cam_1 serial_no:=_234222303363
   ```
 
-  [!important]
-  For running the realsense camera, please install the ROS realsense drivers by following this [guideline](https://docs.ros.org/en/humble/Tutorials/Advanced/Security/Introducing-ros2-security.html).
+  > [!important]
+  > For running the realsense camera, please install the ROS realsense drivers by following this [guideline](https://docs.ros.org/en/humble/Tutorials/Advanced/Security/Introducing-ros2-security.html).
 
   #### Abstract structure of the pipeline
   ![image](docs/pipeline.png)
