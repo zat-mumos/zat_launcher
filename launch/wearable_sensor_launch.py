@@ -1,9 +1,86 @@
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironmentVariable, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from pathlib import Path
+
 import os
+import subprocess
+
+
+def launch_setup(context, SECURE_NODES):
+    # =======================================================
+    # Make sure the keystore path is set and exists
+
+    node_keystore = LaunchConfiguration("node_keystore").perform(context)
+    absolute_path = Path(node_keystore).expanduser()
+
+    absolute_path.mkdir(parents=True, exist_ok=True)
+    print("Keystore path for the nodes already exists")
+        
+    # ===================================================
+    # The following section emulates the command:
+    # ros2 security create_keystore <keystore_path>
+    # to get public and private keystore
+
+    keystore = LaunchConfiguration("keystore").perform(context)
+    keystore = Path(keystore)
+    children = Path(keystore, "private")
+
+    if not children.exists():
+        subprocess.run([
+            "ros2", "security", "create_keystore",
+            str(keystore)
+        ])
+        print(f"Your public and private keys are now set in {keystore} directory")
+
+    else:
+        print("Skipping keystore creation")
+
+
+    list_of_actions = []
+
+    # Set global security environment
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_KEYSTORE',
+        value=str(keystore)))
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_ENABLE',
+        value='true'))
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_STRATEGY',
+        value='Permissive'))
+
+
+    for secure_node in SECURE_NODES:
+        # ===================================================
+        # The following "ExtecuteProcess" section emulates the command:
+        # ros2 security create_enclave <keystore_path> <node_registration>
+        # used to get each node enclave files
+
+        package = secure_node.node_package
+        executable = secure_node.node_executable
+        node_registration = f"/{package}/{executable}"
+
+        enclave_path = Path(keystore, "enclaves", node_registration)
+
+        if enclave_path.exists():
+            print(f"Skipping enclave for {node_registration}...")
+        else:
+            enclave_cmd = f"ros2 security create_enclave {keystore} {node_registration}"
+
+            list_of_actions.append(
+                ExecuteProcess(
+                    cmd=[enclave_cmd],
+                    cwd=str(absolute_path.parent),
+                    shell=True
+                )
+            )
+            print(f"Enclave for {node_registration} is set")
+
+    return list_of_actions
+
 
 
 def generate_launch_description():
@@ -162,6 +239,21 @@ def generate_launch_description():
         description="Output rate for publishing data (Hz)"
     )
 
+    # SROS keystore
+
+    dec_keystore = DeclareLaunchArgument(
+            name="keystore",
+            default_value="keystore",
+            description="Path to the folder that contains user secure keys"
+        )
+
+    node_keystore = DeclareLaunchArgument(
+            name="node_keystore",
+            default_value="keystore",
+            description="Path to the keystore used by secure nodes"
+        )
+
+
     # Nodes
     proxy_node = Node(
         package='zat_proxy',
@@ -173,19 +265,36 @@ def generate_launch_description():
             'pub_http_period': LaunchConfiguration('pub_http_period'),
             'esense_topic': LaunchConfiguration('esense_topic'),
             'esense_endpoint': LaunchConfiguration('esense_endpoint'),
-        }]
+        }],
+        arguments=['--ros-args', '--enclave', "/zat_proxy/python_proxy"],
     )
 
     #esense node
     physiosensor_node = Node(
-        package=package_name,
+        package='esense_pkg',
         executable='publish_esense_data_via_lsl',
         name='esense_physiological_sensors',
         output='screen',
         parameters=[{
             'esense_topic': LaunchConfiguration('esense_topic'),
             'esense_timer': LaunchConfiguration('esense_timer')
-        }]
+        }],
+        arguments=['--ros-args', '--enclave',"/esense_pkg/publish_esense_data_via_lsl"],
+    )
+
+    # Movella node
+
+    movella_node = Node(
+        package='movella_pkg',
+        executable='imu_batch_node',  # must match entry in setup.py
+        name='movella_dot_node',
+        output='screen',
+        parameters=[{
+            'output_rate': LaunchConfiguration('imu_output_rate'),
+            'imu_topic': LaunchConfiguration('imu_topic'),
+            'buffer_duration': LaunchConfiguration('imu_buffer_duration')
+        }],
+        arguments=['--ros-args', '--enclave', "/movella_pkg/imu_batch_node"],
     )
 
     #emotibit node
@@ -247,8 +356,22 @@ def generate_launch_description():
             'imu_topic' : LaunchConfiguration('movella_topic')
         }]
     )
+    SECURE_NODES = [
+            physiosensor_node,
+            movella_node,
+            consor_sync_node,
+            # Node(
+            #     package='emotibit_sdk',
+            #     executable='publish_emotibit_data_with_sdk',
+            # ),
+        ] 
+    
+
+
+
 
     return LaunchDescription([
+
         # Wearable sensor arguments
         server_ip_arg,
         pub_http_period_arg,
@@ -281,10 +404,17 @@ def generate_launch_description():
         #movella arguments
         movella_buffer_duration_arg,
         movella_output_rate_arg,
+        #keystore
+
+        dec_keystore,
+        node_keystore,
+
+        OpaqueFunction(function=launch_setup, args=[SECURE_NODES]),
 
         # Nodes
         proxy_node,
         physiosensor_node,
+        movella_node,
         saver_node,
         consor_sync_node,
         emotibit_node,
