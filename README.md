@@ -126,7 +126,7 @@ ros2 launch zat_launcher pipeline.py
   ```
 
   > [!important]
-  > For running the realsense camera, please install the ROS realsense drivers by following this [guideline](https://docs.ros.org/en/humble/Tutorials/Advanced/Security/Introducing-ros2-security.html).
+  > For running the realsense camera, please install the ROS realsense drivers by following this [guideline](https://github.com/realsenseai/realsense-ros).
 
   #### Abstract structure of the pipeline
   ![image](docs/pipeline.png)
