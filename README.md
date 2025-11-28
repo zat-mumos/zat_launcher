@@ -157,8 +157,8 @@ After the keystore files are created, three environment variables are set:
 
 All specified nodes are now running in secure mode. To test the security feature, open a new terminal and attempt to access the nodes or topics information. Since all data is encrypted, you will not be able to access it until you activate the environment variables in the new terminal.
 
-[!TIP]
-For more detailed information about ROS 2 Security Integration visit: [ROS 2 DDS-Security integration](http://design.ros2.org/articles/ros2_dds_security.html)
+> [!TIP]
+> For more detailed information about ROS 2 Security Integration visit: [ROS 2 DDS-Security integration](http://design.ros2.org/articles/ros2_dds_security.html)
 
 ## Enable SROS step by step
 
@@ -188,16 +188,19 @@ ros2 launch zat_launcher security.launch.py
 - For every new terminal you open, source your workspace and run
 ```
 security_setup.sh
-export ROS_SECURITY_ENCLAVE_OVERRIDE=</package_name/node_name>
 ```
 
 - To check nodes or topics use the following commands:
 ```
-ros2 topic list --no-daemon
-ros2 node list --no-daemon
+ros2 topic list --no-daemon --spin-time 3
+ros2 node list --no-daemon --spin-time 3
 ```
 
-If everything is setup correctly, you will be able to visualize nodes and topics information. For `echo` use also `--no-daemon` as in the following example:
+- If everything is setup correctly, you will be able to visualize nodes and topics information. For `echo` use also `--no-daemon` as in the following example:
 ```
-ros2 topic echo --no-daemon </topic_name>
+ros2 topic echo </topic_name> --no-daemon --spin-time 3
 ```
+
+
+> [!NOTE]
+> Public key and enclaves have to be shared among system for a correct decryption. Private key should remain private and not be shared.
