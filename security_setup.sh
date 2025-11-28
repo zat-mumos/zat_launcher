@@ -1,4 +1,3 @@
-source install/setup.bash
 ROS_DOMAIN_ID=0
 export ROS_SECURITY_KEYSTORE=../../keystore
 export ROS_SECURITY_ENABLE=true
