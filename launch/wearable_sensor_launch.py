@@ -41,13 +41,9 @@ def launch_setup(context, SECURE_NODES):
 
     list_of_actions = []
 
-    # Set global security environment
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_KEYSTORE',
         value=str(keystore)))
-    list_of_actions.append(SetEnvironmentVariable(
-        name='ROS_SECURITY_ENABLE',
-        value='true'))
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_STRATEGY',
         value='Permissive'))
@@ -84,6 +80,14 @@ def launch_setup(context, SECURE_NODES):
 
 
 def generate_launch_description():
+
+    # Set global security environment
+    toggle_security_arg = DeclareLaunchArgument(
+        'security',
+        default_value='true',
+        description='Set to "true" or "false" to toggle security'
+    )
+
     package_name = 'esense_pkg'
 
     # Wearable sensor arguments
@@ -371,6 +375,11 @@ def generate_launch_description():
 
 
     return LaunchDescription([
+
+        toggle_security_arg,
+        SetEnvironmentVariable(
+            name='ROS_SECURITY_ENABLE',
+            value=LaunchConfiguration('security')),
 
         # Wearable sensor arguments
         server_ip_arg,
