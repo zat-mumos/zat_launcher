@@ -77,8 +77,14 @@ def generate_launch_description():
         description='Topic with the recording status for the saver node'
     )
 
-    rosbag_recording_dir_arg = DeclareLaunchArgument(
-        'rosbag_recording_dir',
+    rosbag_recording_external_dir_arg = DeclareLaunchArgument(
+        'rosbag_recording_external_dir',
+        default_value='/media/zat/sn-backup-1',
+        description='Directory in which the rosbag recordings will be stored'
+    )
+
+    rosbag_recording_local_dir_arg = DeclareLaunchArgument(
+        'rosbag_recording_local_dir',
         default_value='~/zat_recordings',
         description='Directory in which the rosbag recordings will be stored'
     )
@@ -188,7 +194,8 @@ def generate_launch_description():
             'selected_topics_topic': LaunchConfiguration('selected_topics_topic'),
             'available_topics_topic': LaunchConfiguration('available_topics_topic'),
             'recording_status_topic': LaunchConfiguration('recording_status_topic'),
-            'rosbag_recording_dir': LaunchConfiguration('rosbag_recording_dir')
+            'rosbag_recording_external_dir': LaunchConfiguration('rosbag_recording_external_dir'),
+            'rosbag_recording_local_dir': LaunchConfiguration('rosbag_recording_local_dir')
         }]
     )
 
@@ -228,7 +235,8 @@ def generate_launch_description():
         selected_topics_topic_arg,
         available_topics_topic_arg,
         recording_status_topic_arg,
-        rosbag_recording_dir_arg,
+        rosbag_recording_external_dir_arg,
+        rosbag_recording_local_dir_arg,
 
         #consor synch arguments
         movella_topic_arg,
