@@ -1,0 +1,14 @@
+[Unit]
+Description=Zat sensor koffer launch file
+After=network.target
+
+[Service]
+Type=simple
+User=zat
+Group=zat
+Restart=always
+RestartSec=1
+ExecStart=/usr/local/bin/start_zat_sensor_koffer.sh
+
+[Install]
+WantedBy=multi-user.target

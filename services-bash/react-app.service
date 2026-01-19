@@ -1,0 +1,24 @@
+[Unit]
+Description=React Application
+After=network.target network-online.target flask-server.service
+Wants=network-online.target flask-server.service
+
+[Service]
+Type=simple
+User=zat
+WorkingDirectory=/home/zat/zat_ws/src/zat_user_interface/control_panel
+ExecStart=/usr/local/bin/start-react-app.sh
+Restart=always
+RestartSec=10
+StartLimitInterval=60
+StartLimitBurst=5
+
+# Environment
+Environment=NODE_ENV=production
+
+# Give enough time for Flask to start and React to wait
+TimeoutStartSec=400
+
+[Install]
+WantedBy=multi-user.target
+
