@@ -1,0 +1,23 @@
+[Unit]
+Description=Flask HTTP Server
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zat
+WorkingDirectory=/home/zat/zat_ws/src/zat_servers/zat_http_server/src
+ExecStart=/usr/local/bin/start-flask-server.sh
+Restart=always
+RestartSec=10
+StartLimitInterval=60
+StartLimitBurst=5
+
+# Environment
+Environment=NODE_ENV=production
+
+# Important for network-dependent services
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target
