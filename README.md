@@ -178,15 +178,26 @@ colcon build --symlink-install --cmake-args -DSECURITY=ON --packages-select fast
 
 
 ### Create keys, get the nodes enclaves, and run the full pipeline
-- Inside `zat_ws` run
+- Inside `zat_ws` run the following command to run the pipeline without the SROS encryption
 ```
-ros2 launch zat_launcher security.launch.py
+ros2 launch zat_launcher wearable_sensor_launch.py
 ```
+
+- SROS is by default set as "false". To enable the security while running the full pipeline add the security value "true"
+```
+ros2 launch zat_launcher wearable_sensor_launch.py security:=true
+```
+
+- Any other value added to security, will throw an error
+
+> [!NOTE]
+> Security feature can only be set before running the pipeline. After that, the process has to be stopped to change it.
 
 ### View information
 
 - For every new terminal you open, source your workspace and run
 ```
+cd src/zat_launcher
 security_setup.sh
 ```
 

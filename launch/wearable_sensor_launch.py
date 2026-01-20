@@ -9,7 +9,7 @@ import os
 import subprocess
 
 
-def launch_setup(context, SECURE_NODES):
+def launch_setup(context, SECURE_NODES, **kargs):
     # =======================================================
     # Make sure the keystore path is set and exists
 
@@ -39,14 +39,26 @@ def launch_setup(context, SECURE_NODES):
         print("Skipping keystore creation")
 
 
+    security_value = LaunchConfiguration('security').perform(context).lower().strip()
+    if security_value not in ['true', 'false']:
+        raise RuntimeError(f"Invalid security value: '{security_value}', type 'true' or 'false'")
+    
     list_of_actions = []
 
+    # Set global security environment
+
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_DOMAIN_ID',
+        value='0')) # This value can be change as long as is changed in the "security_setup.sh file too"
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_KEYSTORE',
         value=str(keystore)))
     list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_ENABLE',
+        value=security_value))
+    list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_STRATEGY',
-        value='Permissive'))
+        value='Enforce'))
 
 
     for secure_node in SECURE_NODES:
@@ -80,13 +92,6 @@ def launch_setup(context, SECURE_NODES):
 
 
 def generate_launch_description():
-
-    # Set global security environment
-    toggle_security_arg = DeclareLaunchArgument(
-        'security',
-        default_value='true',
-        description='Set to "true" or "false" to toggle security'
-    )
 
     package_name = 'esense_pkg'
 
@@ -163,6 +168,7 @@ def generate_launch_description():
         default_value='~/zat_recordings',
         description='Directory in which the rosbag recordings will be stored'
     )
+
 
     # zat synch consore related arguments
     movella_topic_arg = DeclareLaunchArgument(
@@ -244,7 +250,6 @@ def generate_launch_description():
     )
 
     # SROS keystore
-
     dec_keystore = DeclareLaunchArgument(
             name="keystore",
             default_value="keystore",
@@ -286,8 +291,8 @@ def generate_launch_description():
         arguments=['--ros-args', '--enclave',"/esense_pkg/publish_esense_data_via_lsl"],
     )
 
-    # Movella node
 
+    # Movella node
     movella_node = Node(
         package='movella_pkg',
         executable='imu_batch_node',  # must match entry in setup.py
@@ -327,6 +332,7 @@ def generate_launch_description():
         }]
     )
 
+
     # consor synch  node
     consor_sync_node = Node(
         package='zat_consor_sync',
@@ -360,6 +366,13 @@ def generate_launch_description():
             'imu_topic' : LaunchConfiguration('movella_topic')
         }]
     )
+    # Security switch and nodes
+    security_arg = DeclareLaunchArgument(
+        'security',
+        default_value='false',
+        description='Switch security ON/OFF'
+    )
+
     SECURE_NODES = [
             physiosensor_node,
             movella_node,
@@ -375,11 +388,7 @@ def generate_launch_description():
 
 
     return LaunchDescription([
-
-        toggle_security_arg,
-        SetEnvironmentVariable(
-            name='ROS_SECURITY_ENABLE',
-            value=LaunchConfiguration('security')),
+        security_arg,
 
         # Wearable sensor arguments
         server_ip_arg,
