@@ -48,6 +48,11 @@ This package provides several launch configurations for different sensor scenari
 
 3. **`wearable_sensor_launch.py`**
    - Launches the pipeline for wearable sensors
+   - Set the `server_ip_args` while launching the wearable_sensor_launch.py
+    ```bash
+      # For Wearable scenario
+      ros2 launch zat_launcher wearable_sensor_launch.py server_ip_arg:=192.168.1.5
+   ```
 
 4. **`pipeline.py`** (Legacy)
    - Original launch file that runs both camera and wearable together
@@ -62,7 +67,7 @@ This package provides several launch configurations for different sensor scenari
 
 ```bash
 # For Wearable scenario
-ros2 launch zat_launcher main_launcher.py scenario:=wearable
+ros2 launch zat_launcher main_launcher.py scenario:=wearable server_ip_arg:=192.168.1.5
 ```
 
 #### Direct Launch Options

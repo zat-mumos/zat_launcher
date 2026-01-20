@@ -40,12 +40,6 @@ def generate_launch_description():
         description='ROS node timer'
     )
 
-    esense_bash_script_path = DeclareLaunchArgument(
-        'esense_bash_script_path',
-        default_value=os.path.join(get_package_share_directory(package_name), 'scripts', 'main.sh'),
-        description='Path to main.sh bash script for esense sensors'
-    )
-
     # Saver-related arguments
     saver_pub_period_arg = DeclareLaunchArgument(
         'saver_pub_period',
@@ -156,6 +150,18 @@ def generate_launch_description():
         description='Topic in which sycned sensor data is published'
     )
 
+    movella_buffer_duration_arg = DeclareLaunchArgument(
+        'buffer_duration',
+        default_value='3000',
+        description="Buffer duration for data collection in milliseconds"
+    ) 
+
+    movella_output_rate_arg = DeclareLaunchArgument(
+        'output_rate',
+        default_value='1',
+        description="Output rate for publishing data (Hz)"
+    )
+
     # Nodes
     proxy_node = Node(
         package='zat_proxy',
@@ -170,6 +176,7 @@ def generate_launch_description():
         }]
     )
 
+    #esense node
     physiosensor_node = Node(
         package=package_name,
         executable='publish_esense_data_via_lsl',
@@ -177,10 +184,18 @@ def generate_launch_description():
         output='screen',
         parameters=[{
             'esense_topic': LaunchConfiguration('esense_topic'),
-            'esense_timer': LaunchConfiguration('esense_timer'),
-            'esense_bash_script_path': LaunchConfiguration('esense_bash_script_path')
+            'esense_timer': LaunchConfiguration('esense_timer')
         }]
     )
+
+    #emotibit node
+    emotibit_node = Node(
+        package='emotibit_sdk',
+        executable='publish_emotibit_data_with_sdk',
+        name='sensor_data_emotibit_with_sdk',
+        output='screen',
+        parameters=[os.path.join(get_package_share_directory('emotibit_sdk'), 'config', 'emotibit_params.yaml')]
+        )
 
     # Saver node
     saver_node = Node(
@@ -220,6 +235,19 @@ def generate_launch_description():
         }]
     )
 
+    # movella node
+    movella_node = Node(
+        package='movella_pkg',
+        executable='imu_batch_node',
+        name='movella_dot_node',
+        output='screen',
+        parameters=[{
+            'output_rate' : LaunchConfiguration('output_rate'),
+            'buffer_duration' : LaunchConfiguration('buffer_duration'),
+            'imu_topic' : LaunchConfiguration('movella_topic')
+        }]
+    )
+
     return LaunchDescription([
         # Wearable sensor arguments
         server_ip_arg,
@@ -227,7 +255,6 @@ def generate_launch_description():
         esense_sensor_arg,
         esense_endpoint_arg,
         esense_sensor_timer,
-        esense_bash_script_path,
 
         # Saver arguments
         saver_pub_period_arg,
@@ -251,9 +278,15 @@ def generate_launch_description():
         consor_wearable_sensor_topic_arg,
         sync_topic_arg,
 
+        #movella arguments
+        movella_buffer_duration_arg,
+        movella_output_rate_arg,
+
         # Nodes
         proxy_node,
         physiosensor_node,
         saver_node,
-        consor_sync_node
+        consor_sync_node,
+        emotibit_node,
+        movella_node
     ])
