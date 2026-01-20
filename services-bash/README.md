@@ -40,3 +40,28 @@ To disable the services:
 ```
 sudo systemctl disable flask-service.service network-ready.service react-app.service ros2_launch.service
 ```
+
+## Logging
+
+To view the logs of a service:
+
+```
+journalctl -u service_name
+```
+Example:
+
+```
+journalctl -u react-app.service
+```
+
+To export a log file  for a specific service with specific dates:
+```
+sudo journalctl -u service_name --since "{start_date}" --untill "{end_date}" > log_name.txt
+```
+Example:
+
+```
+sudo journalctl -u react-app.service --since "2026-01-19" --untill "2026-01-20" > react_logs.txt
+sudo journalctl -u react-app.service --since today > react_daily_logs.txt
+```
+
