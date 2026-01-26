@@ -8,7 +8,7 @@ from pathlib import Path
 import os
 import subprocess
 
-def launch_setup(context, SECURE_NODES):
+def launch_setup(context, SECURE_NODES, **kargs):
     # =======================================================
     # Make sure the keystore path is set and exists
 
@@ -37,16 +37,23 @@ def launch_setup(context, SECURE_NODES):
     else:
         print("Skipping keystore creation")
 
+    security_value = LaunchConfiguration('security').perform(context).lower().strip()
+    if security_value not in ['true', 'false']:
+        raise RuntimeError(f"Invalid security value: '{security_value}', type 'true' or 'false'")
+
 
     list_of_actions = []
 
     # Set global security environment
     list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_DOMAIN_ID',
+        value='0')) # This value can be change as long as is changed in the "security_setup.sh file too"
+    list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_KEYSTORE',
         value=str(keystore)))
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_ENABLE',
-        value='true'))
+        value=security_value))
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_STRATEGY',
         value='Permissive'))
@@ -353,6 +360,13 @@ def generate_launch_description():
         description='Switch security ON/OFF'
     )
 
+    # Security switch and nodes
+    security_arg = DeclareLaunchArgument(
+        'security',
+        default_value='false',
+        description='Switch security ON/OFF'
+    )
+
     SECURE_NODES = [
             physiosensor_node,
             movella_node,
@@ -361,6 +375,8 @@ def generate_launch_description():
         ] 
 
     return LaunchDescription([
+        security_arg,
+
         # Wearable sensor arguments
         server_ip_arg,
         pub_http_period_arg,
