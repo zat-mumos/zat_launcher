@@ -40,6 +40,8 @@ def launch_setup(context, SECURE_NODES, **kargs):
     security_value = LaunchConfiguration('security').perform(context).lower().strip()
     if security_value not in ['true', 'false']:
         raise RuntimeError(f"Invalid security value: '{security_value}', type 'true' or 'false'")
+    
+    strategy_value = 'Enforce' if security_value == 'true' else 'Permissive'
 
 
     list_of_actions = []
@@ -56,7 +58,7 @@ def launch_setup(context, SECURE_NODES, **kargs):
         value=security_value))
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_STRATEGY',
-        value='Permissive'))
+        value=strategy_value))
 
 
     for secure_node in SECURE_NODES:
