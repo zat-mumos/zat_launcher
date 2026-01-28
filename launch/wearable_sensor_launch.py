@@ -49,7 +49,7 @@ def launch_setup(context, SECURE_NODES, **kargs):
     # Set global security environment
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_DOMAIN_ID',
-        value='0')) # This value can be change as long as is changed in the "security_setup.sh file too"
+        value='0')) # This value can be change as long as is changed in the "security_setup.sh" file too
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_KEYSTORE',
         value=str(keystore)))
@@ -158,12 +158,6 @@ def generate_launch_description():
     rosbag_recording_external_dir_arg = DeclareLaunchArgument(
         'rosbag_recording_external_dir',
         default_value='/media/zat/sn-backup-1',
-        description='Directory in which the rosbag recordings will be stored'
-    )
-
-    rosbag_recording_local_dir_arg = DeclareLaunchArgument(
-        'rosbag_recording_local_dir',
-        default_value='~/zat_recordings',
         description='Directory in which the rosbag recordings will be stored'
     )
 
@@ -355,13 +349,6 @@ def generate_launch_description():
             'imu_topic' : LaunchConfiguration('movella_topic')
         }]
     )
-    # Security switch and nodes
-    security_arg = DeclareLaunchArgument(
-        'security',
-        default_value='false',
-        description='Switch security ON/OFF'
-    )
-
     # Security switch and nodes
     security_arg = DeclareLaunchArgument(
         'security',
