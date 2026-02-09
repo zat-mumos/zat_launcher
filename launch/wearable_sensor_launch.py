@@ -1,9 +1,93 @@
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironmentVariable, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from pathlib import Path
+
 import os
+import subprocess
+
+def launch_setup(context, SECURE_NODES, **kargs):
+    # =======================================================
+    # Make sure the keystore path is set and exists
+
+    node_keystore = LaunchConfiguration("node_keystore").perform(context)
+    absolute_path = Path(node_keystore).expanduser()
+
+    absolute_path.mkdir(parents=True, exist_ok=True)
+    print("Keystore path for the nodes already exists")
+        
+    # ===================================================
+    # The following section emulates the command:
+    # ros2 security create_keystore <keystore_path>
+    # to get public and private keystore
+
+    keystore = LaunchConfiguration("keystore").perform(context)
+    keystore = Path(keystore)
+    children = Path(keystore, "private")
+
+    if not children.exists():
+        subprocess.run([
+            "ros2", "security", "create_keystore",
+            str(keystore)
+        ])
+        print(f"Your public and private keys are now set in {keystore} directory")
+
+    else:
+        print("Skipping keystore creation")
+
+    security_value = LaunchConfiguration('security').perform(context).lower().strip()
+    if security_value not in ['true', 'false']:
+        raise RuntimeError(f"Invalid security value: '{security_value}', type 'true' or 'false'")
+    
+    strategy_value = 'Enforce' if security_value == 'true' else 'Permissive'
+
+
+    list_of_actions = []
+
+    # Set global security environment
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_DOMAIN_ID',
+        value='0')) # This value can be change as long as is changed in the "security_setup.sh" file too
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_KEYSTORE',
+        value=str(keystore)))
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_ENABLE',
+        value=security_value))
+    list_of_actions.append(SetEnvironmentVariable(
+        name='ROS_SECURITY_STRATEGY',
+        value=strategy_value))
+
+
+    for secure_node in SECURE_NODES:
+        # ===================================================
+        # The following "ExtecuteProcess" section emulates the command:
+        # ros2 security create_enclave <keystore_path> <node_registration>
+        # used to get each node enclave files
+
+        package = secure_node.node_package
+        executable = secure_node.node_executable
+        node_registration = f"/{package}/{executable}"
+
+        enclave_path = Path(keystore, "enclaves", node_registration)
+
+        if enclave_path.exists():
+            print(f"Skipping enclave for {node_registration}...")
+        else:
+            enclave_cmd = f"ros2 security create_enclave {keystore} {node_registration}"
+
+            list_of_actions.append(
+                ExecuteProcess(
+                    cmd=[enclave_cmd],
+                    cwd=str(absolute_path.parent),
+                    shell=True
+                )
+            )
+            print(f"Enclave for {node_registration} is set")
+
+    return list_of_actions
 
 
 def generate_launch_description():
@@ -162,6 +246,20 @@ def generate_launch_description():
         description="Output rate for publishing data (Hz)"
     )
 
+    # SROS keystore
+
+    dec_keystore = DeclareLaunchArgument(
+            name="keystore",
+            default_value="keystore",
+            description="Path to the folder that contains user secure keys"
+        )
+
+    node_keystore = DeclareLaunchArgument(
+            name="node_keystore",
+            default_value="keystore",
+            description="Path to the keystore used by secure nodes"
+        )
+
     # Nodes
     proxy_node = Node(
         package='zat_proxy',
@@ -173,7 +271,8 @@ def generate_launch_description():
             'pub_http_period': LaunchConfiguration('pub_http_period'),
             'esense_topic': LaunchConfiguration('esense_topic'),
             'esense_endpoint': LaunchConfiguration('esense_endpoint'),
-        }]
+        }],
+        arguments=['--ros-args', '--enclave', "/zat_proxy/python_proxy"],
     )
 
     #esense node
@@ -185,7 +284,8 @@ def generate_launch_description():
         parameters=[{
             'esense_topic': LaunchConfiguration('esense_topic'),
             'esense_timer': LaunchConfiguration('esense_timer')
-        }]
+        }],
+        arguments=['--ros-args', '--enclave',"/esense_pkg/publish_esense_data_via_lsl"],
     )
 
     #emotibit node
@@ -194,7 +294,8 @@ def generate_launch_description():
         executable='publish_emotibit_data_with_sdk',
         name='sensor_data_emotibit_with_sdk',
         output='screen',
-        parameters=[os.path.join(get_package_share_directory('emotibit_sdk'), 'config', 'emotibit_params.yaml')]
+        parameters=[os.path.join(get_package_share_directory('emotibit_sdk'), 'config', 'emotibit_params.yaml')],
+        arguments=['--ros-args', '--enclave', "/emotibit_sdk/publish_emotibit_data_with_sdk"],
         )
 
     # Saver node
@@ -211,7 +312,8 @@ def generate_launch_description():
             'recording_status_topic': LaunchConfiguration('recording_status_topic'),
             'rosbag_recording_external_dir': LaunchConfiguration('rosbag_recording_external_dir'),
             'rosbag_recording_local_dir': LaunchConfiguration('rosbag_recording_local_dir')
-        }]
+        }],
+        arguments=['--ros-args', '--enclave', "/zat_saver/saver"],
     )
 
     # consor synch  node
@@ -247,8 +349,23 @@ def generate_launch_description():
             'imu_topic' : LaunchConfiguration('movella_topic')
         }]
     )
+    # Security switch and nodes
+    security_arg = DeclareLaunchArgument(
+        'security',
+        default_value='false',
+        description='Switch security ON/OFF'
+    )
+
+    SECURE_NODES = [
+            physiosensor_node,
+            movella_node,
+            consor_sync_node,
+            emotibit_node,
+        ] 
 
     return LaunchDescription([
+        security_arg,
+
         # Wearable sensor arguments
         server_ip_arg,
         pub_http_period_arg,
@@ -281,6 +398,12 @@ def generate_launch_description():
         #movella arguments
         movella_buffer_duration_arg,
         movella_output_rate_arg,
+        #keystore
+
+        dec_keystore,
+        node_keystore,
+
+        OpaqueFunction(function=launch_setup, args=[SECURE_NODES]),
 
         # Nodes
         proxy_node,
