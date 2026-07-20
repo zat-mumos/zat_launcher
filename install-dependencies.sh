@@ -9,3 +9,4 @@ git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_rag
 git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_saver
 cd zat_launcher
 pip install -r requirements.txt
+sudo apt install ros-humble-vision-msgs

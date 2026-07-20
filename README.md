@@ -1,10 +1,17 @@
 # zat_launcher
 
-This package uses ROS2 humble and is designed to launch the sensor box pipeline. It also describes the necessary steps to run the whole pipeline.
+This package uses ROS2 humble and is designed to launch the sensor box pipeline.  It also describes the necessary steps to run the whole pipeline.
 
-## Installation
+## Tested Environment
+   * ROS2 Humble + Ubuntu 22.04
 
-* Dependencies
+More information:
+- install [ROS2 Humble](https://docs.ros.org/en/humble/Installation.html)
+- [Setup Instructions](https://ubuntu.com/tutorials/install-ubuntu-desktop#1-overview) for [Ubuntu 22.04](https://releases.ubuntu.com/jammy/)
+
+## Installation & Dependencies
+
+#### Dependencies
   * [zat_ros2_msgs](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_ros2_msgs.git)
   * [zat_perception](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_perception)
   * [zat_servers](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_servers)
@@ -14,25 +21,70 @@ This package uses ROS2 humble and is designed to launch the sensor box pipeline.
   * [zat_saver](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_saver)
   * [consor](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/consor)
 
-* Installation
-  1. Create a workspace `mkdir -p zat_ws/src`
-  2. Download `zat_launcher` to `zat_ws/src` and run `depedencies.sh`
-  3. `source /opt/ros/humble/setup.bash` and `colcon build` in `zat_ws`
+For a smooth setup, 
+- ensure GitLab is [set up preferably with SSH](https://docs.gitlab.com/user/ssh/)
+- access to the aforementioned repositories are granted.
 
-  **Important!** Please make sure that the package `ros-humble-vision-msgs` is installed:
-  ```bash
-  sudo apt install ros-<ros-distro>-vision-msgs
-  ```
-  For example:
-  ```bash
-  sudo apt install ros-humble-vision-msgs
-  ```
+#### Installation
+The installation steps are mentioned below.  Use a **BASH** shell to execute these commands.
+
+   1. Create a workspace.
+         ```
+         mkdir -p zat_ws/src
+         cd zat_ws/src
+         ```
+   3. Clone the repository to the *zat_ws/src* directory.
+      ```
+      git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_launcher.git
+      ```
+   3. Add all dependencies.  There are 2 ways to do this:
+   
+      ***Option1:*** If Git with SSH access is already set up:
+      ```
+      cd zat_launcher
+      ```
+      Before proceeding further, 
+         - Ensure any virtual environments or conda environments are deactivated
+         - ROS2 Humble is installed
+      ```
+      ./install-depedencies.sh
+      ```
+      Running this command will prompt to enter username and password.  This is because `sudo` commands are run within the script as they are required to install the packages on the system.
+
+      <br>
+      
+      ***Option2:*** If Git with SSH access is not set up:
+      - Within zat_ws/src, manually clone each repository mentioned under *Dependencies* section.
+   4. Source ROS and build the workspace.
+      ```
+      # go to the home directory 
+      cd $HOME
+
+      # go to the ROS2 workspace
+      cd zat_ws
+
+      # source ROS and build the workspace
+      source /opt/ros/humble/setup.bash
+      colcon build
+      ```
+
 
 ## Usage
 
-This package provides several launch configurations for different sensor scenarios:
+There are 2 ways in which the pipeline can be run:
+1. Using Linux services
+2. With the help of ROS2 packages and launch files
 
-### Available Launch Files
+
+### 1. Using Linux services
+
+Once all dependencies are installed and the system is setup, the pipeline can be run using Linux services.  More information can be found [HERE](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_launcher/-/tree/documentation/services-bash).
+
+### 2. With the help of ROS2 packages and launch files
+
+In this case, we use the *zat_launcher* ROS2 package.  This package provides several launch configurations for different sensor scenarios.  The choices for sensor scenarios are *camera* and *wearable*.  The available launch files are mentioned below:
+
+#### Available Launch Files
 
 1. **`main_launcher.py`** (Master Launcher)
    - Controls both camera and wearable_sensor scenarios via launch arguments
@@ -57,20 +109,35 @@ This package provides several launch configurations for different sensor scenari
 4. **`pipeline.py`** (Legacy)
    - Original launch file that runs both camera and wearable together
 
-### Usage Instructions
+#### Usage Instructions
 
-#### Launch Arguments
+##### Launch Arguments
 | Argument    | Values       | Default | Description                          |
 |-------------|--------------|---------|--------------------------------------|
 | `scenario`  | camera, wearable | camera | Select which sensor pipeline to run  |
 
+
+##### Launch Options
+
+There are two launch options.
+1. Using main_launcher.py
+2. Direct launch options
+They are discussed in detail below:
+
+###### Using main_launcher.py
 
 ```bash
 # For Wearable scenario
 ros2 launch zat_launcher main_launcher.py scenario:=wearable server_ip_arg:=192.168.1.5
 ```
 
-#### Direct Launch Options
+```bash
+# For camera scenario
+ros2 launch zat_launcher main_launcher.py scenario:=camera server_ip_arg:=192.168.1.5
+```
+
+
+###### Direct Launch Options
 ```bash
 # Camera-only pipeline
 ros2 launch zat_launcher camera_sensor_launch.py
@@ -84,23 +151,33 @@ ros2 launch zat_launcher pipeline.py
 
 
 
-### Troubleshooting
+#### Troubleshooting
 
-1. **Permission Errors**:
+1. For **Debugging Launch Files**, the following command can be run:
    ```bash
-   chmod +x launch/*.py
+   ROS_LOG_DIR=<path_to_directory_to_save_log_files> ros2 launch -d zat_launcher main_launcher.py scenario:=camera
+   ```
+   The `-d` flag enables the debugging output.  The aforementioned command saves the logs to the path specified by the *<path_to_directory_to_save_log_files>*.  This path can be specified by the user.  For example,
+   ```
+   ROS_LOG_DIR=/home/<user>/zat_ws/tmp ros2 launch -d zat_launcher main_launcher.py scenario:=camera
    ```
 
-2. **Debugging Launch Files**:
-   ```bash
-   ROS_LOG_DIR=/tmp ros2 launch -d zat_launcher main_launcher.py scenario:=camera
-   ```
-
-3. **Verify Installation**:
+2. For **Verifying Installation** has been completely correctly, the following command can be run:
    ```bash
    ls install/zat_launcher/share/zat_launcher/launch/
    ```
+   If the installation is completed correctly, on executing the aforementioned command, all available launch files (mentioned in the above Section: *Available Launch Files*) should be listed in the terminal.
 ---
+
+
+### Visualise the data
+
+The commands or steps to visualise the data in the front-end or UI is mentioned below.  Run these commands in the home directory.  The home directory is usually `/home/<user>` and is referenced by the `$HOME` variable. 
+
+```
+# go to the home directory from any location
+cd $HOME
+```
 
 
   #### Run the http server
@@ -120,8 +197,8 @@ ros2 launch zat_launcher pipeline.py
   cd zat_ws/src/zat_user_interface/language_learning
   npm start
   ```
-
-  #### Run realsense camera (for language learning scenario)
+---
+  ### Run realsense camera (for language learning scenario)
   ```
   ros2 launch realsense2_camera rs_launch.py camera_name:=<camera_name> serial_no:=<camera_id>
   ```
@@ -142,20 +219,20 @@ ros2 launch zat_launcher pipeline.py
 
 # SROS Information
 
-SROS is a DDS-Security integration built into ROS 2 that enhances security by implementing a Service Plugin Interface (SPI) architecture. This integration currently includes the following components:
+SROS is a DDS-Security integration built into ROS 2 that enhances security by implementing a Service Plugin Interface (SPI) architecture.  This integration currently includes the following components:
 
 - **Authentication:** Each domain participant must have a public and private key to verify their identity.
 - **Access Control:** Governance and permissions files (XML) are required for each domain participant to define and enforce restrictions.
-- **Cryptography:** This component manages encryption, decryption, signing, hashing, and more. Both authentication and access control rely on this plugin to validate signatures.
+- **Cryptography:** This component manages encryption, decryption, signing, hashing, and more.  Both authentication and access control rely on this plugin to validate signatures.
 
-When you execute the `security.launch.py` file, it generates a `keystore` folder that contains three additional folders: `enclave`, `public`, and `private`. The `public` and `private` folders are essential for the authentication plugin, while the `enclave` folder includes all the necessary security files for each existing node.
+When you execute the `security.launch.py` file, it generates a `keystore` folder that contains three additional folders: `enclave`, `public`, and `private`.  The `public` and `private` folders are essential for the authentication plugin, while the `enclave` folder includes all the necessary security files for each existing node.
 
 After the keystore files are created, three environment variables are set:
 - `ROS_SECURITY_KEYSTORE`: points to the root of the keystore directory tree
 - `ROS_SECURITY_ENABLE`: works as a master on/off switch for the security features
 - `ROS_SECURITY_STRATEGY`: manages the communication between participants according to their security features
 
-All specified nodes are now running in secure mode. To test the security feature, open a new terminal and attempt to access the nodes or topics information. Since all data is encrypted, you will not be able to access it until you activate the environment variables in the new terminal.
+All specified nodes are now running in secure mode.  To test the security feature, open a new terminal and attempt to access the nodes or topics information.  Since all data is encrypted, you will not be able to access it until you activate the environment variables in the new terminal.
 
 > [!TIP]
 > For more detailed information about ROS 2 Security Integration visit: [ROS 2 DDS-Security integration](http://design.ros2.org/articles/ros2_dds_security.html)
@@ -183,7 +260,7 @@ colcon build --symlink-install --cmake-args -DSECURITY=ON --packages-select fast
 ros2 launch zat_launcher wearable_sensor_launch.py
 ```
 
-- SROS is by default set as "false". To enable the security while running the full pipeline add the security value "true"
+- SROS is by default set as "false".  To enable the security while running the full pipeline add the security value "true"
 ```
 ros2 launch zat_launcher wearable_sensor_launch.py security:=true
 ```
@@ -191,7 +268,7 @@ ros2 launch zat_launcher wearable_sensor_launch.py security:=true
 - Any other value added to security, will throw an error
 
 > [!NOTE]
-> Security feature can only be set before running the pipeline. After that, the process has to be stopped to change it.
+> Security feature can only be set before running the pipeline.  After that, the process has to be stopped to change it.
 
 ### View information
 
@@ -207,11 +284,11 @@ ros2 topic list --no-daemon --spin-time 3
 ros2 node list --no-daemon --spin-time 3
 ```
 
-- If everything is setup correctly, you will be able to visualize nodes and topics information. For `echo` use also `--no-daemon` as in the following example:
+- If everything is setup correctly, you will be able to visualize nodes and topics information.  For `echo` use also `--no-daemon` as in the following example:
 ```
 ros2 topic echo </topic_name> --no-daemon --spin-time 3
 ```
 
 
 > [!NOTE]
-> Public key and enclaves have to be shared among system for a correct decryption. Private key should remain private and not be shared.
+> Public key and enclaves have to be shared among system for a correct decryption.  Private key should remain private and not be shared.
