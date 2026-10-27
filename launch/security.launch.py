@@ -1,36 +1,41 @@
+# © 2026 Hochschule Bonn-Rhein-Sieg <https://www.h-brs.de/>
+# 
+# This program is free software: you can redistribute it and/or modify it 
+# under the terms of the GNU General Public License as published by the 
+# Free Software Foundation, either version 3 of the License, or (at your 
+# option) any later version.
+# 
+# This program is distributed in the hope that it will be useful, but 
+# WITHOUT ANY WARRANTY; without even the implied warranty of 
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General 
+# Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License along 
+# with this program. If not, see <https://www.gnu.org/licenses/>.
+"""    
+Description:
+    This launch file tests SROS data encryption with the data collected by the sensors,
+    allowing decryption only with valid credentials.
+
+Author:
+    Paola Rangel Robles <paola.rangel@smail.inf.h-brs.de>
+"""
+
+import subprocess
 from pathlib import Path
 
-from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction, SetEnvironmentVariable
+from launch.actions import (
+    DeclareLaunchArgument,
+    ExecuteProcess,
+    OpaqueFunction,
+    SetEnvironmentVariable,
+)
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-import subprocess
+
+from launch import LaunchDescription
 
 SECURE_NODES = [
-    # Node(
-    #     package='zat_face_feature_detector',
-    #     executable='face_feature_detector',
-    # ),
-    # Node(
-    #     package='zat_pose_estimator',
-    #     executable='pose_estimator',
-    # ),
-    # Node(
-    #     package='zat_human_state_estimator',
-    #     executable='emotion_recognition',
-    # ),
-    # Node(
-    #     package='zat_human_state_estimator',
-    #     executable='engagement_estimator',
-    # ),
-    # Node(
-    #     package='zat_rag',
-    #     executable='rag',
-    # ),
-    # Node(
-    #     package='zat_saver',
-    #     executable='saver',
-    # ),
     Node(
         package='movella_pkg',
         executable='imu_batch_node',
@@ -47,9 +52,20 @@ SECURE_NODES = [
         package='emotibit_sdk',
         executable='publish_emotibit_data_with_sdk',
     ),
-    ]
+]
+
 
 def launch_setup(context):
+    """Build the launch description for the security launch scenario.
+
+    Args:
+        context: Launch context used to resolve the ``keystore`` and
+            ``node_keystore`` launch configurations.
+
+    Returns:
+        list: Launch actions (environment variables, enclave creation
+        processes and secured nodes) in execution order.
+    """
     # =======================================================
     # Make sure the keystore path is set and exists
 
@@ -58,7 +74,7 @@ def launch_setup(context):
 
     absolute_path.mkdir(parents=True, exist_ok=True)
     print("Keystore path for the nodes already exists")
-        
+
     # ===================================================
     # The following section emulates the command:
     # ros2 security create_keystore <keystore_path>
@@ -72,12 +88,12 @@ def launch_setup(context):
         subprocess.run([
             "ros2", "security", "create_keystore",
             str(keystore)
-        ])
+        ],
+            check=False)
         print(f"Your public and private keys are now set in {keystore} directory")
 
     else:
         print("Skipping keystore creation")
-
 
     list_of_actions = []
 
@@ -91,7 +107,6 @@ def launch_setup(context):
     list_of_actions.append(SetEnvironmentVariable(
         name='ROS_SECURITY_STRATEGY',
         value='Permissive'))
-
 
     for secure_node in SECURE_NODES:
         # ===================================================
@@ -137,9 +152,18 @@ def launch_setup(context):
 
     return list_of_actions
 
-    
+
 def generate_launch_description():
-    
+    """Build the launch description for the SROS2 security test.
+
+    Declares the ``keystore`` and ``node_keystore`` arguments and registers
+    :func:`launch_setup` as an ``OpaqueFunction`` that prepares the keystore and
+    enclaves and starts the secured sensor nodes.
+
+    Returns:
+        LaunchDescription: The keystore arguments and the setup action.
+    """
+
     ld = LaunchDescription()
 
     ld.add_action(

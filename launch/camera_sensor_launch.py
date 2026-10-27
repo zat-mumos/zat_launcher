@@ -1,10 +1,65 @@
-from launch import LaunchDescription
+# © 2026 Hochschule Bonn-Rhein-Sieg <https://www.h-brs.de/>
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation, either version 3 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+# Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program. If not, see <https://www.gnu.org/licenses/>.
+"""ROS2 launch file for the camera-based sensing scenario of the ZAT system.
+
+Nodes Launched:
+- face_feature_detector (zat_face_feature_detector): extracts facial features from the camera stream
+- pose_estimator (zat_pose_estimator): estimates body pose landmarks from the camera stream
+- emotion_recognition (zat_human_state_estimator): recognizes emotions from facial features
+- engagement_estimator (zat_human_state_estimator): computes an engagement score from pose, face and emotion data
+- language_learning (zat_games): runs the language-learning game logic
+- rag (zat_rag): handles interaction between the game GUI and controller
+- saver (zat_saver): records selected topics to rosbag files
+- proxy (zat_proxy): forwards camera, emotion and engagement data to an external HTTP server
+Parameters:
+- camera_topic (str, default: '/camera/cam_1/color/image_raw')
+- pose_camera_topic, face_features_topic, pose_topic, emotion_topic, engagement_topic
+- game_gui_topic, game_controller_topic
+- camera_endpoint, emotion_endpoint, engagement_endpoint
+- pub_period, pub_period_saver, pub_period_game, pub_http_period
+- server_ip (str, default: '127.0.0.1:5000')
+- saver_pub_period, saver_out_topic, selected_topics_topic, available_topics_topic, recording_status_topic, rosbag_recording_dir
+Description:
+This launch file starts the full camera-based perception and interaction pipeline: it detects
+face features and body pose from an RGB camera stream, estimates emotion and engagement, drives
+a language-learning game, and forwards data through a proxy node to a remote server. It also
+configures the data saver node for rosbag recording.
+Author:
+Behrouz Ghamkhar <behrouz.ghamkhar@smail.inf.h-brs.de>
+Oviya Rajavel <oviya.rajavel@smail.inf.h-brs.de>
+Michal Stolarz <michal.stolarz@h-brs.de>
+"""
+
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
+from launch import LaunchDescription
+
 
 def generate_launch_description():
+    """Build the launch description for the camera-based ZAT scenario.
+
+    Declares all camera, game, proxy and saver launch arguments and creates the
+    perception (face, pose, emotion, engagement), language-learning, RAG, saver
+    and proxy nodes configured with them.
+
+    Returns:
+        LaunchDescription: The launch arguments followed by all nodes of the
+        camera scenario.
+    """
     # Camera-related arguments
     camera_topic_arg = DeclareLaunchArgument(
         'camera_topic',
