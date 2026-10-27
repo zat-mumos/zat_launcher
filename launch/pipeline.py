@@ -1,11 +1,78 @@
+# © 2026 Hochschule Bonn-Rhein-Sieg <https://www.h-brs.de/>
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation, either version 3 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+# Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program. If not, see <https://www.gnu.org/licenses/>.
+"""A ROS2 launch file that starts the ZAT pipeline's face/pose/emotion/engagement estimation nodes,
+the eSense physiological sensor node, and the REST proxy node for camera 1.
+
+Launch Arguments:
+- camera_topic (default: '/camera/cam_1/color/image_raw')
+- face_features_topic (default: 'face/features')
+- pose_topic (default: 'pose/landmarks')
+- emotion_topic (default: '/cam1/face/emotions')
+- engagement_topic (default: '/cam1/engagement/score')
+- camera_endpoint (default: 'video/cam1')
+- emotion_endpoint (default: 'emotion/cam1')
+- engagement_endpoint (default: 'engagement/cam1')
+- esense_endpoint (default: 'esense')
+- esense_topic (default: '/sensor/esense_data')
+- esense_timer (default: 0.5)
+- esense_bash_script_path (default: '<physio_sensor share dir>/scripts/main.sh')
+- pub_period (default: 0.3)
+- pub_http_period (default: 0.3)
+- server_ip (default: '127.0.0.1:5000')
+Nodes:
+- face_feature_detector (zat_face_feature_detector, namespace: cam1): extracts facial features
+  from the camera stream
+- pose_estimator (zat_pose_estimator, namespace: cam1): estimates body pose from the camera stream
+- emotion_recognition (zat_human_state_estimator, namespace: cam1): recognizes facial emotions
+- engagement_estimator (zat_human_state_estimator, namespace: cam1): estimates the engagement
+  score from face features, pose, and emotion
+- proxy (zat_proxy): bridges ROS topics with the REST API server (see python_proxy.py)
+- esense_physiological_sensors (physio_sensor): publishes eSense physiological sensor data
+Description:
+This launch file declares the topics, endpoints, and timing parameters used across the ZAT
+pipeline's perception nodes for a single camera (cam1), then starts the face feature detector,
+pose estimator, emotion recognizer, engagement estimator, REST proxy, and eSense sensor publisher
+nodes configured with those parameters.
+Author:
+
+Michal Stolarz <michal.stolarz@h-brs.de>
+Behrouz Ghamkhar <behrouz.ghamkhar@smail.inf.h-brs.de>
+Swathy Satheesan <swathy.cheruvalath@smail.inf.h-brs.de>
+Paola Rangel Robles <paola.rangel@smail.inf.h-brs.de>
+"""
+
+import os
+
 from ament_index_python.packages import get_package_share_directory
-from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-import os
+
+from launch import LaunchDescription
+
 
 def generate_launch_description():
+    """Build the launch description for the single-camera ZAT pipeline.
+
+    Declares the topic, endpoint and timing arguments, then creates the face
+    feature detector, pose estimator, emotion recognition, engagement estimator,
+    REST proxy and eSense sensor nodes for camera 1.
+
+    Returns:
+        LaunchDescription: The launch arguments followed by all pipeline nodes.
+    """
 
     package_name='physio_sensor'
     camera_topic_arg = DeclareLaunchArgument(

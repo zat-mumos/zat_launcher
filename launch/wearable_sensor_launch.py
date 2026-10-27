@@ -1,14 +1,65 @@
-from ament_index_python.packages import get_package_share_directory
-from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironmentVariable, OpaqueFunction
-from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
-from pathlib import Path
+# © 2026 Hochschule Bonn-Rhein-Sieg <https://www.h-brs.de/>
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation, either version 3 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+# Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along
+# with this program. If not, see <https://www.gnu.org/licenses/>.
+"""ROS2 launch file for the wearable-sensor scenario of the ZAT system, with optional SROS2
+security.
+
+Nodes Launched:
+- proxy (zat_proxy): forwards eSense data to an external HTTP server
+- esense_physiological_sensors (esense_pkg, publish_esense_data_via_lsl): publishes eSense data via LSL
+- sensor_data_emotibit_with_sdk (emotibit_sdk): publishes EmotiBit sensor data (acc, gyro, mag, ppg, eda, temp)
+- saver (zat_saver): records selected topics to rosbag files (local and/or external directory)
+- zat_consor (zat_consor_sync): synchronizes movella, eSense and EmotiBit data streams into one topic
+- movella_dot_node (movella_pkg): publishes IMU batch data from Movella DOT sensors
+Parameters:
+- server_ip, pub_http_period
+- esense_topic, esense_endpoint, esense_timer
+- saver_pub_period, saver_out_topic, selected_topics_topic, available_topics_topic, recording_status_topic, rosbag_recording_external_dir, rosbag_recording_local_dir
+- movella_topic, emotibit_accelerometer_topic, emotibit_gyroscope_topic, emotibit_magnetometer_topic, emotibit_ppg_topic, emotibit_eda_topic, emotibit_temperature_topic, emotibit_synch_topic, consor_wearable_sensor_topic, sync_topic
+- buffer_duration, output_rate
+- keystore, node_keystore
+- security (str, default: 'false'): toggles SROS2 security Enforce/Permissive for the wearable sensor nodes
+Description:
+This launch file starts the wearable-sensor pipeline (eSense, EmotiBit, Movella), synchronizes
+their data streams, records selected topics via the saver node, and forwards data through a
+proxy node to a server.
+Author:
+Oviya Rajavel <oviya.rajavel@smail.inf.h-brs.de>
+Behrouz Ghamkhar <behrouz.ghamkhar@smail.inf.h-brs.de>
+Paola Rangel Robles <paola.rangel@smail.inf.h-brs.de>
+"""
 
 import os
 import subprocess
+from pathlib import Path
+
+from ament_index_python.packages import get_package_share_directory
+from launch.actions import (
+    DeclareLaunchArgument,
+    ExecuteProcess,
+    OpaqueFunction,
+    SetEnvironmentVariable,
+)
+from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+
+from launch import LaunchDescription
+
 
 def launch_setup(context, SECURE_NODES, **kargs):
+    """Build the launch description for the wearable sensor scenario."""
+
     # =======================================================
     # Make sure the keystore path is set and exists
 
@@ -17,7 +68,7 @@ def launch_setup(context, SECURE_NODES, **kargs):
 
     absolute_path.mkdir(parents=True, exist_ok=True)
     print("Keystore path for the nodes already exists")
-        
+
     # ===================================================
     # The following section emulates the command:
     # ros2 security create_keystore <keystore_path>
@@ -31,7 +82,8 @@ def launch_setup(context, SECURE_NODES, **kargs):
         subprocess.run([
             "ros2", "security", "create_keystore",
             str(keystore)
-        ])
+        ],
+        check=False)
         print(f"Your public and private keys are now set in {keystore} directory")
 
     else:
@@ -40,7 +92,7 @@ def launch_setup(context, SECURE_NODES, **kargs):
     security_value = LaunchConfiguration('security').perform(context).lower().strip()
     if security_value not in ['true', 'false']:
         raise RuntimeError(f"Invalid security value: '{security_value}', type 'true' or 'false'")
-    
+
     strategy_value = 'Enforce' if security_value == 'true' else 'Permissive'
 
 
@@ -91,6 +143,17 @@ def launch_setup(context, SECURE_NODES, **kargs):
 
 
 def generate_launch_description():
+    """Build the launch description for the wearable-sensor ZAT scenario.
+
+    Declares the wearable, saver, consor-sync, Movella, SROS2 keystore and
+    ``security`` launch arguments, creates the proxy, eSense, EmotiBit, saver,
+    consor-sync and Movella nodes, and registers :func:`launch_setup` for the
+    nodes that run in a security enclave.
+
+    Returns:
+        LaunchDescription: The launch arguments, the security setup action and
+        all wearable-scenario nodes.
+    """
     package_name = 'esense_pkg'
 
     # Wearable sensor arguments
@@ -238,7 +301,7 @@ def generate_launch_description():
         'buffer_duration',
         default_value='3000',
         description="Buffer duration for data collection in milliseconds"
-    ) 
+    )
 
     movella_output_rate_arg = DeclareLaunchArgument(
         'output_rate',
@@ -361,7 +424,7 @@ def generate_launch_description():
             movella_node,
             consor_sync_node,
             emotibit_node,
-        ] 
+        ]
 
     return LaunchDescription([
         security_arg,

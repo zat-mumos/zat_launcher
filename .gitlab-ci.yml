@@ -18,16 +18,16 @@ python:
 lint:
   stage: formatting
   script:
-    - pip install docformatter
+    - pip install docformatter==1.7.6
     - pip install ruff
-    - python -m docformatter --recursive --in-place --wrap-summaries 100 --wrap-descriptions 100 test launch
+    - python -m docformatter --recursive --in-place --wrap-summaries 100 --wrap-descriptions 100  launch
     - python -m ruff check
 
 mypy:
   stage: typing
   script:
     - pip install mypy
-    - python -m mypy --install-types --non-interactive --ignore-missing-imports test/
+    - python -m mypy --install-types --non-interactive --ignore-missing-imports 
 
 colcon:
   stage: build
@@ -42,4 +42,4 @@ docstr:
   stage: docs
   script:
     - pip install docstr-coverage
-    - docstr-coverage test/ --skip-private --skip-magic
+    - docstr-coverage launch/ --skip-private --skip-magic
