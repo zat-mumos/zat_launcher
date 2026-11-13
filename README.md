@@ -12,14 +12,14 @@ More information:
 ## Installation & Dependencies
 
 #### Dependencies
-  * [zat_ros2_msgs](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_ros2_msgs.git)
-  * [zat_perception](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_perception)
-  * [zat_servers](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_servers)
-  * [zat_user_interface](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_user_interface)
-  * [zat_games](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_games)
-  * [zat_rag](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_rag)
-  * [zat_saver](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_saver)
-  * [consor](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/consor)
+  * [zat_ros2_msgs](https://github.com/zat-mumos/zat_ros2_msgs)
+  * [zat_perception](https://github.com/zat-mumos/zat_perception)
+  * [zat_servers](https://github.com/zat-mumos/zat_servers)
+  * [zat_user_interface](https://github.com/zat-mumos/zat_user_interface)
+  * [zat_games](https://github.com/zat-mumos/zat_games)
+  * [zat_rag](https://github.com/zat-mumos/zat_rag)
+  * [zat_saver](https://github.com/zat-mumos/zat_saver)
+  * [consor](https://github.com/zat-mumos/consor)
 
 For a smooth setup, 
 - ensure GitLab is [set up preferably with SSH](https://docs.gitlab.com/user/ssh/)
@@ -35,7 +35,7 @@ The installation steps are mentioned below.  Use a **BASH** shell to execute the
          ```
    3. Clone the repository to the *zat_ws/src* directory.
       ```
-      git clone git@git.inf.h-brs.de:zat-rhein-ruhr/zat-prototype-demo/zat_launcher.git
+      git clone git@github.com:zat-mumos/zat_launcher.git
       ```
    3. Add all dependencies.  There are 2 ways to do this:
    
@@ -78,7 +78,7 @@ There are 2 ways in which the pipeline can be run:
 
 ### 1. Using Linux services
 
-Once all dependencies are installed and the system is setup, the pipeline can be run using Linux services.  More information can be found [HERE](https://git.inf.h-brs.de/zat-rhein-ruhr/zat-prototype-demo/zat_launcher/-/tree/documentation/services-bash).
+Once all dependencies are installed and the system is setup, the pipeline can be run using Linux services.  More information can be found [HERE](https://github.com/zat-mumos/zat_launcher/-/tree/documentation/services-bash).
 
 ### 2. With the help of ROS2 packages and launch files
 
