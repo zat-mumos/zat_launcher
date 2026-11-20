@@ -59,7 +59,6 @@ from launch import LaunchDescription
 
 def launch_setup(context, SECURE_NODES, **kargs):
     """Build the launch description for the wearable sensor scenario."""
-
     # =======================================================
     # Make sure the keystore path is set and exists
 
@@ -92,7 +91,6 @@ def launch_setup(context, SECURE_NODES, **kargs):
     security_value = LaunchConfiguration('security').perform(context).lower().strip()
     if security_value not in ['true', 'false']:
         raise RuntimeError(f"Invalid security value: '{security_value}', type 'true' or 'false'")
-
     strategy_value = 'Enforce' if security_value == 'true' else 'Permissive'
 
 
@@ -230,17 +228,10 @@ def generate_launch_description():
         description='Directory in which the rosbag recordings will be stored'
     )
 
-    # zat synch consore related arguments
     movella_topic_arg = DeclareLaunchArgument(
         'movella_topic',
         default_value='/sensor/movella/imu_data',
         description='Topic in which movella data is published'
-    )
-
-    esense_topic_arg = DeclareLaunchArgument(
-        'esense_topic',
-        default_value='/sensor/esense/data',
-        description='Topic in which essense data is published'
     )
 
     emotibit_accelerometer_topic_arg = DeclareLaunchArgument(
@@ -285,16 +276,17 @@ def generate_launch_description():
         description='Topic in which emotibit synch data is published'
     )
 
-    consor_wearable_sensor_topic_arg = DeclareLaunchArgument(
-        'consor_wearable_sensor_topic',
-        default_value='/sensor/consor/wearable/data',
-        description='Topic in which consor wearable sensor data is published'
+    timer_period_topic_arg = DeclareLaunchArgument(
+        'timer_period',
+        default_value='0.8',
+        description='The timer period for publishing combined emotibit data'
     )
 
-    sync_topic_arg = DeclareLaunchArgument(
+
+    emotibit_synch_topic = DeclareLaunchArgument(
         'sync_topic',
-        default_value='/sensor/synched/data',
-        description='Topic in which sycned sensor data is published'
+        default_value='sensor/emotibit/data',
+        description='Topic in which synched emotibit sensor data is published'
     )
 
     movella_buffer_duration_arg = DeclareLaunchArgument(
@@ -379,15 +371,13 @@ def generate_launch_description():
         arguments=['--ros-args', '--enclave', "/zat_saver/saver"],
     )
 
-    # consor synch  node
-    consor_sync_node = Node(
-        package='zat_consor_sync',
-        executable='zat_consor',
-        name='zat_consor',
+    # combine emotibit node
+    combine_emotibit_node = Node(
+        package='emotibit_sdk',
+        executable='combine_emotibit_modalities',
+        name='combine_emotibit_modalities',
         output='screen',
         parameters=[{
-            'movella_topic' : LaunchConfiguration('movella_topic'),
-            'esense_topic' : LaunchConfiguration('esense_topic'),
             'emotibit_accelerometer_topic' : LaunchConfiguration('emotibit_accelerometer_topic'),
             'emotibit_gyroscope_topic' : LaunchConfiguration('emotibit_gyroscope_topic'),
             'emotibit_magnetometer_topic' : LaunchConfiguration('emotibit_magnetometer_topic'),
@@ -395,8 +385,7 @@ def generate_launch_description():
             'emotibit_eda_topic' : LaunchConfiguration('emotibit_eda_topic'),
             'emotibit_temperature_topic' : LaunchConfiguration('emotibit_temperature_topic'),
             'emotibit_synch_topic' : LaunchConfiguration('emotibit_synch_topic'),
-            'consor_wearable_sensor_topic' :LaunchConfiguration('consor_wearable_sensor_topic'),
-            'sync_topic' : LaunchConfiguration('sync_topic')
+            'timer_period' : LaunchConfiguration('timer_period')
         }]
     )
 
@@ -422,7 +411,7 @@ def generate_launch_description():
     SECURE_NODES = [
             physiosensor_node,
             movella_node,
-            consor_sync_node,
+            combine_emotibit_node,
             emotibit_node,
         ]
 
@@ -445,9 +434,7 @@ def generate_launch_description():
         rosbag_recording_external_dir_arg,
         rosbag_recording_local_dir_arg,
 
-        #consor synch arguments
-        movella_topic_arg,
-        esense_topic_arg,
+        #combine emotibit arguments
         emotibit_accelerometer_topic_arg,
         emotibit_gyroscope_topic_arg,
         emotibit_magnetometer_topic_arg,
@@ -455,12 +442,13 @@ def generate_launch_description():
         emotibit_eda_topic_arg,
         emotibit_temperature_topic_arg,
         emotibit_synch_topic_arg,
-        consor_wearable_sensor_topic_arg,
-        sync_topic_arg,
+        emotibit_synch_topic,
+        timer_period_topic_arg,
 
         #movella arguments
         movella_buffer_duration_arg,
         movella_output_rate_arg,
+        movella_topic_arg,
         #keystore
 
         dec_keystore,
@@ -472,7 +460,7 @@ def generate_launch_description():
         proxy_node,
         physiosensor_node,
         saver_node,
-        consor_sync_node,
+        combine_emotibit_node,
         emotibit_node,
         movella_node
     ])
