@@ -73,7 +73,6 @@ def generate_launch_description():
     Returns:
         LaunchDescription: The launch arguments followed by all pipeline nodes.
     """
-
     package_name='physio_sensor'
     camera_topic_arg = DeclareLaunchArgument(
         'camera_topic',
@@ -125,7 +124,7 @@ def generate_launch_description():
 
     esense_endpoint_arg = DeclareLaunchArgument(
         'esense_endpoint',
-        default_value='esense',
+        default_value='esense/data',
         description='Sample no and data from esense sensors'
     )
 
@@ -149,7 +148,7 @@ def generate_launch_description():
 
     esense_sensor_arg = DeclareLaunchArgument(
         'esense_topic',
-        default_value='/sensor/esense_data',
+        default_value='/sensor/esense/data',
         description='Sample no and data from esense sensors'
     )
 
@@ -158,8 +157,6 @@ def generate_launch_description():
         default_value='0.5',
         description='ROS node timer'
     )
-    
-
 
     esense_bash_script_path = DeclareLaunchArgument(
        'esense_bash_script_path',
@@ -240,15 +237,16 @@ def generate_launch_description():
 
     physiosensor_node = Node(
         package=package_name,
-        executable='publish_esense_data',
+        executable='publish_esense_data_via_lsl',
         name='esense_physiological_sensors',
         output='screen',
         parameters=[{
             'esense_topic': LaunchConfiguration('esense_topic'),
             'esense_timer': LaunchConfiguration('esense_timer'),
-           'esense_bash_script_path' : LaunchConfiguration('esense_bash_script_path')
+            'esense_bash_script_path' : LaunchConfiguration('esense_bash_script_path')
         }]
     )
+
 
     return LaunchDescription([
         camera_topic_arg,

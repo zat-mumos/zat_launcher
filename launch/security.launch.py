@@ -163,7 +163,6 @@ def generate_launch_description():
     Returns:
         LaunchDescription: The keystore arguments and the setup action.
     """
-
     ld = LaunchDescription()
 
     ld.add_action(
