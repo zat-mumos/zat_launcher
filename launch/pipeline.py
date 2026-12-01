@@ -73,10 +73,18 @@ def generate_launch_description():
     Returns:
         LaunchDescription: The launch arguments followed by all pipeline nodes.
     """
-    package_name='physio_sensor'
+    package_name = 'esense_pkg'
+
+
     camera_topic_arg = DeclareLaunchArgument(
         'camera_topic',
         default_value='/camera/cam_1/color/image_raw',
+        description='RGB image topic'
+    )
+
+    pose_camera_topic_arg = DeclareLaunchArgument(
+        'pose_camera_topic',
+        default_value='/cam1/pose/debug/image',
         description='RGB image topic'
     )
 
@@ -104,6 +112,30 @@ def generate_launch_description():
         description='Topic with estimated engagement score and corresponding subscores'
     )
 
+    game_gui_topic_arg = DeclareLaunchArgument(
+        'game_gui_topic',
+        default_value='/language_learning/game/gui/state',
+        description='Game gui topic'
+    )
+
+    game_controller_topic_arg = DeclareLaunchArgument(
+        'game_controller_topic',
+        default_value='/language_learning/game/controller/state',
+        description='Game controller topic'
+    )
+
+    pub_period_saver_arg = DeclareLaunchArgument(
+            'pub_period_saver',
+            default_value='1.0',
+            description='Period of published status messages for zat_saver'
+        )
+    
+    pub_period_game_arg = DeclareLaunchArgument(
+        'pub_period_game',
+        default_value='0.3',
+        description='Period of published messages for the game'
+    )
+
     camera_endpoint_arg = DeclareLaunchArgument(
         'camera_endpoint',
         default_value='video/cam1',
@@ -122,6 +154,7 @@ def generate_launch_description():
         description='Endpoint for estimated engagement score and corresponding subscores'
     )
 
+    # Wearable sensor arguments
     esense_endpoint_arg = DeclareLaunchArgument(
         'esense_endpoint',
         default_value='esense/data',
@@ -154,16 +187,128 @@ def generate_launch_description():
 
     esense_sensor_timer = DeclareLaunchArgument(
         'esense_timer',
-        default_value='0.5',
+        default_value='1.0',
         description='ROS node timer'
     )
 
-    esense_bash_script_path = DeclareLaunchArgument(
-       'esense_bash_script_path',
-       default_value=os.path.join(get_package_share_directory(package_name), 'scripts', 'main.sh'),
-       description='Path to main.sh bash script for esense sensors'
+    # Saver-related arguments
+    saver_pub_period_arg = DeclareLaunchArgument(
+        'saver_pub_period',
+        default_value='4.0',
+        description='Period of published messages for saver'
     )
 
+    saver_out_topic_arg = DeclareLaunchArgument(
+        'saver_out_topic',
+        default_value='/saver/status',
+        description='Topic with the status of saver.'
+    )
+
+    selected_topics_topic_arg = DeclareLaunchArgument(
+        'selected_topics_topic',
+        default_value='/saver/selected_topics',
+        description='Topic to configure data_saver topics for recording'
+    )
+
+    available_topics_topic_arg = DeclareLaunchArgument(
+        'available_topics_topic',
+        default_value='/saver/available_topics',
+        description='Topic to publish available topics list'
+    )
+
+    recording_status_topic_arg = DeclareLaunchArgument(
+        'recording_status_topic',
+        default_value='/saver/event_in',
+        description='Topic with the recording status for the saver node'
+    )
+
+    rosbag_recording_external_dir_arg = DeclareLaunchArgument(
+        'rosbag_recording_external_dir',
+        default_value='/media/zat/sn-backup-1',
+        description='Directory in which the rosbag recordings will be stored'
+    )
+
+    rosbag_recording_local_dir_arg = DeclareLaunchArgument(
+        'rosbag_recording_local_dir',
+        default_value='~/zat_recordings',
+        description='Directory in which the rosbag recordings will be stored'
+    )
+
+
+    movella_topic_arg = DeclareLaunchArgument(
+            'movella_topic',
+            default_value='/sensor/movella/imu_data',
+            description='Topic in which movella data is published'
+        )
+    
+    emotibit_accelerometer_topic_arg = DeclareLaunchArgument(
+        'emotibit_accelerometer_topic',
+        default_value='/emotibit/acc',
+        description='Topic in which emotibit accelerometer data is published'
+    )
+
+    emotibit_gyroscope_topic_arg = DeclareLaunchArgument(
+        'emotibit_gyroscope_topic',
+        default_value='/emotibit/gyro',
+        description='Topic in which emotibit gyroscope data is published'
+    )
+
+    emotibit_magnetometer_topic_arg = DeclareLaunchArgument(
+        'emotibit_magnetometer_topic',
+        default_value='/emotibit/mag',
+        description='Topic in which emotibit magnetometer data is published'
+    )
+
+    emotibit_ppg_topic_arg = DeclareLaunchArgument(
+        'emotibit_ppg_topic',
+        default_value='/emotibit/ppg',
+        description='Topic in which emotibit ppg data is published'
+    )
+
+    emotibit_eda_topic_arg = DeclareLaunchArgument(
+        'emotibit_eda_topic',
+        default_value='/emotibit/eda',
+        description='Topic in which emotibit eda data is published'
+    )
+
+    emotibit_temperature_topic_arg = DeclareLaunchArgument(
+        'emotibit_temperature_topic',
+        default_value='/emotibit/temp',
+        description='Topic in which emotibit temperature data is published'
+    )
+
+    emotibit_synch_topic_arg = DeclareLaunchArgument(
+        'emotibit_synch_topic',
+        default_value='/sensor/emotibit/data',
+        description='Topic in which emotibit synch data is published'
+    )
+
+    timer_period_topic_arg = DeclareLaunchArgument(
+        'timer_period',
+        default_value='0.8',
+        description='The timer period for publishing combined emotibit data'
+    )
+
+
+    emotibit_synch_topic = DeclareLaunchArgument(
+        'sync_topic',
+        default_value='sensor/emotibit/data',
+        description='Topic in which synched emotibit sensor data is published'
+    )
+
+    movella_buffer_duration_arg = DeclareLaunchArgument(
+        'buffer_duration',
+        default_value='3000',
+        description="Buffer duration for data collection in milliseconds"
+    )
+
+    movella_output_rate_arg = DeclareLaunchArgument(
+        'output_rate',
+        default_value='1',
+        description="Output rate for publishing data (Hz)"
+    )
+
+    # Nodes 
     face_feature_detector_node = Node(
         package='zat_face_feature_detector',
         namespace='cam1',
@@ -214,9 +359,33 @@ def generate_launch_description():
         }]
     )
 
+
+    language_learning_node = Node(
+        package='zat_games',
+        executable='language_learning',
+        name='language_learning',
+        output='screen',
+        parameters=[{
+            'in_game_topic': LaunchConfiguration('game_gui_topic'),
+            'pub_period': LaunchConfiguration('pub_period_game'),
+        }]
+    )
+
+    rag_node = Node(
+        package='zat_rag',
+        executable='rag',
+        name='rag',
+        output='screen',
+        parameters=[{
+            'in_game_controller_topic': LaunchConfiguration('game_controller_topic'),
+            'in_game_gui_topic': LaunchConfiguration('game_gui_topic'),
+            'pub_period': LaunchConfiguration('pub_period'),
+        }]
+    )
+
     proxy_node = Node(
         package='zat_proxy',
-        executable='python_proxy.py',
+        executable='python_proxy',
         name='proxy',
         output='screen',
         parameters=[{
@@ -235,6 +404,7 @@ def generate_launch_description():
     )
 
 
+    #esense node
     physiosensor_node = Node(
         package=package_name,
         executable='publish_esense_data_via_lsl',
@@ -242,32 +412,130 @@ def generate_launch_description():
         output='screen',
         parameters=[{
             'esense_topic': LaunchConfiguration('esense_topic'),
-            'esense_timer': LaunchConfiguration('esense_timer'),
-            'esense_bash_script_path' : LaunchConfiguration('esense_bash_script_path')
+            'esense_timer': LaunchConfiguration('esense_timer')
+        }],
+        arguments=['--ros-args', '--enclave',"/esense_pkg/publish_esense_data_via_lsl"],
+    )
+
+    #emotibit node
+    emotibit_node = Node(
+        package='emotibit_sdk',
+        executable='publish_emotibit_data_with_sdk',
+        name='sensor_data_emotibit_with_sdk',
+        output='screen',
+        parameters=[os.path.join(get_package_share_directory('emotibit_sdk'), 'config', 'emotibit_params.yaml')],
+        arguments=['--ros-args', '--enclave', "/emotibit_sdk/publish_emotibit_data_with_sdk"],
+        )
+
+    # Saver node
+    saver_node = Node(
+        package='zat_saver',
+        executable='saver',
+        name='saver',
+        output='screen',
+        parameters=[{
+            'pub_period': LaunchConfiguration('saver_pub_period'),
+            'out_topic': LaunchConfiguration('saver_out_topic'),
+            'selected_topics_topic': LaunchConfiguration('selected_topics_topic'),
+            'available_topics_topic': LaunchConfiguration('available_topics_topic'),
+            'recording_status_topic': LaunchConfiguration('recording_status_topic'),
+            'rosbag_recording_external_dir': LaunchConfiguration('rosbag_recording_external_dir'),
+            'rosbag_recording_local_dir': LaunchConfiguration('rosbag_recording_local_dir')
+        }],
+        arguments=['--ros-args', '--enclave', "/zat_saver/saver"],
+    )
+
+    # combine emotibit node
+    combine_emotibit_node = Node(
+        package='emotibit_sdk',
+        executable='combine_emotibit_modalities',
+        name='combine_emotibit_modalities',
+        output='screen',
+        parameters=[{
+            'emotibit_accelerometer_topic' : LaunchConfiguration('emotibit_accelerometer_topic'),
+            'emotibit_gyroscope_topic' : LaunchConfiguration('emotibit_gyroscope_topic'),
+            'emotibit_magnetometer_topic' : LaunchConfiguration('emotibit_magnetometer_topic'),
+            'emotibit_ppg_topic' : LaunchConfiguration('emotibit_ppg_topic'),
+            'emotibit_eda_topic' : LaunchConfiguration('emotibit_eda_topic'),
+            'emotibit_temperature_topic' : LaunchConfiguration('emotibit_temperature_topic'),
+            'emotibit_synch_topic' : LaunchConfiguration('emotibit_synch_topic'),
+            'timer_period' : LaunchConfiguration('timer_period')
+        }]
+    )
+
+    # movella node
+    movella_node = Node(
+        package='movella_pkg',
+        executable='imu_batch_node',
+        name='movella_dot_node',
+        output='screen',
+        parameters=[{
+            'output_rate' : LaunchConfiguration('output_rate'),
+            'buffer_duration' : LaunchConfiguration('buffer_duration'),
+            'imu_topic' : LaunchConfiguration('movella_topic')
         }]
     )
 
 
     return LaunchDescription([
+        # camera pipeline
         camera_topic_arg,
         pub_period_arg,
+        pub_period_game_arg,
+        pose_camera_topic_arg,
         face_features_topic_arg,
         pose_topic_arg,
         emotion_topic_arg,
+        game_gui_topic_arg,
+        game_controller_topic_arg,
+        pub_period_saver_arg,
         server_ip_arg,
         engagement_topic_arg,
         pub_http_period_arg,
         camera_endpoint_arg,
         emotion_endpoint_arg,
         engagement_endpoint_arg,
+
+        # Wearable sensor arguments
         esense_sensor_arg,
         esense_endpoint_arg,
         esense_sensor_timer,
-        esense_bash_script_path,
+
+        # Saver arguments
+        saver_pub_period_arg,
+        saver_out_topic_arg,
+        selected_topics_topic_arg,
+        available_topics_topic_arg,
+        recording_status_topic_arg,
+        rosbag_recording_external_dir_arg,
+        rosbag_recording_local_dir_arg,
+
+        #combine emotibit arguments
+        emotibit_accelerometer_topic_arg,
+        emotibit_gyroscope_topic_arg,
+        emotibit_magnetometer_topic_arg,
+        emotibit_ppg_topic_arg,
+        emotibit_eda_topic_arg,
+        emotibit_temperature_topic_arg,
+        emotibit_synch_topic_arg,
+        emotibit_synch_topic,
+        timer_period_topic_arg,
+
+        #movella arguments
+        movella_buffer_duration_arg,
+        movella_output_rate_arg,
+        movella_topic_arg,
+
+        proxy_node,
+        physiosensor_node,
+        saver_node,
+        combine_emotibit_node,
+        emotibit_node,
+        movella_node,
         face_feature_detector_node,
         pose_estimator_node,
         emotion_recognition_node,
         engagement_estimator_node,
-        proxy_node,
-        physiosensor_node
+        language_learning_node,
+        rag_node
     ])
